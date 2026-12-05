@@ -11,12 +11,13 @@ const CHANGE_EVENT = "viewchange";
  * Runs before the page paints (see layout.tsx), so a device that gets the grid
  * never flashes the rail. A choice made with the view switch wins; otherwise
  * the grid is for reduced motion and low-end devices (CLAUDE.md, product rule 4).
+ * Low-end means little memory AND few cores: many capable phones have 4 cores.
  */
 export const chooseViewScript = `(() => {
   let view;
   try { view = localStorage.getItem(${JSON.stringify(STORAGE_KEY)}); } catch {}
   if (view !== "rail" && view !== "grid") {
-    const lowEnd = (navigator.deviceMemory ?? 8) <= 2 || (navigator.hardwareConcurrency ?? 8) <= 4;
+    const lowEnd = (navigator.deviceMemory ?? 8) <= 2 && (navigator.hardwareConcurrency ?? 8) <= 4;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     view = lowEnd || still ? "grid" : "rail";
   }
