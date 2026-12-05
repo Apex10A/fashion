@@ -19,7 +19,7 @@ Raw images live in `/assets/raw` (JPEG), up to 3 per outfit, named:
 - `01-trousers.jpg` (Ankara trousers on a clip hanger, front)
 - `01-shirt-front.jpg` (plain shirt on a hanger, Ankara patch on the chest pocket)
 - `01-shirt-back.jpg` (same shirt, back; optional, see Product rule 3)
-...and so on for `02` to `06`. There are 6 outfits. Currently 12 images: the 6 shirt backs have not been supplied yet. Backgrounds are a plain light grey wall.
+...and so on for `02` to `06`. There are 6 outfits. 18 images, all supplied. Backgrounds are a plain light grey wall.
 
 ### Your job on assets (do this first)
 1. Write `scripts/cutout.py` using `rembg` (`pip install "rembg[cpu]" pillow`). For each raw image: remove the background, trim transparent margins, resize to max 900px wide, save as transparent WebP in `public/products/` with the same base name.
@@ -55,8 +55,8 @@ If a gesture does not do something useful, cut it.
 
 ## Brand (placeholder, make it config-driven)
 Everything brand-specific lives in `src/brand.ts` (name, tagline, WhatsApp number, currency, palette, fonts, hero copy) so the same build can be re-skinned for each seller. That is how this becomes a product.
-Demo label (fictional): "Sade Atelier". Season line: "Harmattan 26 · The Rail".
-Look: warm off-white wall, soft floor shadow under the rack, one dark rod, a condensed bold display face for headlines, an italic serif for outfit names, a small mono or sans for UI hints. Calm and editorial, not loud. The Ankara trousers are the colour; everything else stays quiet so the patterns pop. Do not use Adinkra or Kente (Ghanaian).
+Demo label (fictional): "Sade Atelier". Season line: "Harmattan 26 · Six sets, cut to match". Hint line: "Push the rail · Pull one out · Find its match".
+Look: warm off-white wall, soft floor shadow under the rack, one dark rod, a condensed bold display face for headlines, an italic serif for outfit names, a small mono or sans for UI hints. The active outfit's place name (Marina, Ikoyi...) is painted large on the wall behind the rail. Calm and editorial, not loud. The Ankara trousers are the colour; everything else stays quiet so the patterns pop. Do not use Adinkra or Kente (Ghanaian).
 
 ## Data model (Supabase)
 - `stores`: id, slug, name, whatsapp, currency, theme jsonb

@@ -1,0 +1,35 @@
+/**
+ * Everything that changes when this store is re-skinned for another seller.
+ * Fonts are chosen in src/fonts.ts, because next/font needs them at build time.
+ */
+export const brand = {
+  name: "Sade Atelier",
+  tagline: "Plain shirts, matched to Ankara trousers",
+  description:
+    "Nigerian menswear sold as sets. The patch on the shirt pocket shows you which Ankara trousers go with it.",
+  season: "Harmattan 26 · Six sets, cut to match",
+  hint: "Push the rail · Pull one out · Find its match",
+  imageNote: "Demo images (AI-generated)",
+  /** International format, digits only. Placeholder until a real seller is set up. */
+  whatsapp: "2340000000000",
+  locale: "en-NG",
+  currency: "NGN",
+  palette: {
+    wall: "#e6e1d6",
+    wallLight: "#f1ede5",
+    lettering: "#d5cebf",
+    floor: "#d9d2c4",
+    rod: "#1c1a18",
+    ink: "#1f1c19",
+    inkSoft: "#5c554b",
+  },
+} as const;
+
+const price = new Intl.NumberFormat(brand.locale, {
+  style: "currency",
+  currency: brand.currency,
+  currencyDisplay: "narrowSymbol",
+  maximumFractionDigits: 0,
+});
+
+export const formatPrice = (amount: number) => price.format(amount);

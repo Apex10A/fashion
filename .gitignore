@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# third-party screenshots and generated review images (local only)
+/reference/
+/assets/contact-sheet.png
