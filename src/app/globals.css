@@ -35,7 +35,17 @@ body {
   --rod-y: 1rem;
   --gap-near: calc(var(--shirt-h) * 0.54);
   --gap-far: calc(var(--shirt-h) * 0.25);
+  /* Where the shirt and trousers hang once pulled out, from the centre. */
+  --pull-scale: 0.76;
+  --pull-drop: 0.75rem;
+  --shirt-x: calc(var(--shirt-h) * -0.2);
+  --trousers-x: calc(var(--shirt-h) * 0.288);
   height: calc(var(--shirt-h) + var(--rod-y) + 1.75rem);
+}
+
+/* The pulled-out pair is smaller, so the details move up to meet it. */
+.rail[data-open="true"] {
+  height: calc(var(--shirt-h) * var(--pull-scale) + var(--rod-y) + 2.5rem);
 }
 
 @media (min-width: 768px) {
@@ -43,5 +53,15 @@ body {
     --shirt-h: min(60svh, 640px);
     --gap-near: calc(var(--shirt-h) * 0.66);
     --gap-far: calc(var(--shirt-h) * 0.3);
+  }
+}
+
+/* Wide enough for the details to sit beside the pair. */
+@media (min-width: 1024px) {
+  .rail {
+    --shirt-h: min(60svh, 640px, 42vw);
+    --pull-scale: 1;
+    --shirt-x: calc(var(--shirt-h) * -0.64);
+    --trousers-x: calc(var(--shirt-h) * 0.04);
   }
 }

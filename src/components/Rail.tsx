@@ -2,6 +2,7 @@
 
 import {
   AnimatePresence,
+  MotionConfig,
   animate,
   motion,
   useMotionValue,
@@ -15,8 +16,11 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent } from "rea
 import { formatPrice } from "@/brand";
 import type { Outfit } from "@/data/outfits";
 import { Counter } from "./Counter";
+import { DetailsPanel } from "./DetailsPanel";
 import { HintLine } from "./HintLine";
+import { MatchedTrousers, TrousersImage } from "./MatchedTrousers";
 import { RackItem } from "./RackItem";
+import { usePulledOutfit } from "./usePulledOutfit";
 
 const SETTLE = { type: "spring", stiffness: 210, damping: 27 } as const;
 /** Pixels of movement before a press counts as a drag instead of a click. */
@@ -25,7 +29,23 @@ const DRAG_THRESHOLD = 6;
 const WHEEL_STEP = 50;
 const WHEEL_PAUSE_MS = 280;
 
-type Drag = { pointerId: number; startX: number; startAt: number; pxPerItem: number; moved: boolean };
+/** Longest sideways drag needed for a half turn, so big shirts still turn with a short swipe. */
+const MAX_TURN_PX = 240;
+/** Dragging a pulled-out shirt down this far, or this fast, pushes it back. */
+const PUSH_BACK_PX = 90;
+const PUSH_BACK_SPEED = 500;
+
+type Drag = {
+  pointerId: number;
+  startX: number;
+  startY: number;
+  /** Height of a shirt on the rail, which sets how far a drag goes. */
+  shirtHeight: number;
+  /** Decided once the pointer passes the threshold. */
+  mode: "browse" | "turn" | "drop" | null;
+  /** Value of whatever is being dragged when the drag began. */
+  from: number;
+};
 
 export function Rail({ outfits }: { outfits: Outfit[] }) {
   const last = outfits.length - 1;
@@ -40,6 +60,23 @@ export function Rail({ outfits }: { outfits: Outfit[] }) {
   const velocity = useVelocity(position);
   const push = useTransform(velocity, [-6, 0, 6], [-2, 0, 2]);
   const swing = useSpring(push, { stiffness: 140, damping: 9 });
+
+  const {
+    open,
+    pulledIndex,
+    turned,
+    pull,
+    turn,
+    drop,
+    pullOut,
+    pushBack,
+    settleTurn,
+    turnAround,
+    cancelDrop,
+  } = usePulledOutfit();
+  const [matchHovered, setMatchHovered] = useState(false);
+  const [matchPinned, setMatchPinned] = useState(false);
+  const matched = open && !turned && (matchHovered || matchPinned);
 
   useMotionValueEvent(position, "change", (at) => {
     setActive(Math.min(last, Math.max(0, Math.round(at))));
@@ -56,18 +93,45 @@ export function Rail({ outfits }: { outfits: Outfit[] }) {
 
       // Keep keyboard focus on the shirt at the front.
       if (document.activeElement?.closest("[data-outfit]")) {
-        stage.current
-          ?.querySelector<HTMLElement>(`[data-outfit="${next}"]`)
-          ?.focus({ preventScroll: true });
+        stage.current?.querySelector<HTMLElement>(`[data-outfit="${next}"]`)?.focus({ preventScroll: true });
       }
     },
     [last, position, reducedMotion],
   );
 
+  const select = useCallback(
+    (index: number) => {
+      setMatchHovered(false);
+      setMatchPinned(false);
+      goTo(index);
+      pullOut(index);
+    },
+    [goTo, pullOut],
+  );
+
+  // Opening moves focus to the details, so closing hands it back to the shirt.
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (wasOpen.current && !open) {
+      stage.current
+        ?.querySelector<HTMLElement>(`[data-outfit="${pulledIndex}"]`)
+        ?.focus({ preventScroll: true });
+    }
+    wasOpen.current = open;
+  }, [open, pulledIndex]);
+
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (open) {
+        if (event.key === "Escape") pushBack();
+        return;
+      }
       if ((event.target as HTMLElement).closest("input, textarea, select")) return;
+      if (event.key === "Enter" && event.target === document.body) {
+        select(target.current);
+        return;
+      }
       const destination = {
         ArrowLeft: target.current - 1,
         ArrowRight: target.current + 1,
@@ -80,12 +144,12 @@ export function Rail({ outfits }: { outfits: Outfit[] }) {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [goTo, last]);
+  }, [goTo, last, open, pushBack, select]);
 
   // React's onWheel is passive, so it cannot stop the page from scrolling.
   useEffect(() => {
     const element = stage.current;
-    if (!element) return;
+    if (!element || open) return;
     let travelled = 0;
     let lastEvent = 0;
     let lastStep = 0;
@@ -112,18 +176,18 @@ export function Rail({ outfits }: { outfits: Outfit[] }) {
     };
     element.addEventListener("wheel", onWheel, { passive: false });
     return () => element.removeEventListener("wheel", onWheel);
-  }, [goTo, last]);
+  }, [goTo, last, open]);
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (!event.isPrimary || event.button !== 0) return;
     suppressClick.current = false;
-    const shirt = event.currentTarget.querySelector("li");
     drag.current = {
       pointerId: event.pointerId,
       startX: event.clientX,
-      startAt: position.get(),
-      pxPerItem: (shirt?.offsetHeight ?? 480) * 0.5,
-      moved: false,
+      startY: event.clientY,
+      shirtHeight: event.currentTarget.querySelector("li")?.offsetHeight ?? 480,
+      mode: null,
+      from: 0,
     };
   };
 
@@ -131,28 +195,49 @@ export function Rail({ outfits }: { outfits: Outfit[] }) {
     const current = drag.current;
     if (!current || current.pointerId !== event.pointerId) return;
     const dx = event.clientX - current.startX;
-    if (!current.moved) {
-      if (Math.abs(dx) < DRAG_THRESHOLD) return;
-      current.moved = true;
+    const dy = event.clientY - current.startY;
+
+    if (!current.mode) {
+      if (Math.max(Math.abs(dx), open ? dy : 0) < DRAG_THRESHOLD) return;
+      current.mode = !open ? "browse" : Math.abs(dx) > dy ? "turn" : "drop";
       suppressClick.current = true;
       event.currentTarget.setPointerCapture(event.pointerId);
-      position.stop();
-      current.startAt = position.get();
+      const value = { browse: position, turn, drop }[current.mode];
+      value.stop();
+      current.from = value.get();
       current.startX = event.clientX;
+      current.startY = event.clientY;
       return;
     }
-    const at = current.startAt - dx / current.pxPerItem;
-    // Pushing past either end of the rail meets resistance.
-    const overshoot = at < 0 ? at : at > last ? at - last : 0;
-    position.set(at - overshoot * 0.75);
+
+    if (current.mode === "browse") {
+      const at = current.from - dx / (current.shirtHeight * 0.5);
+      // Pushing past either end of the rail meets resistance.
+      const overshoot = at < 0 ? at : at > last ? at - last : 0;
+      position.set(at - overshoot * 0.75);
+    } else if (current.mode === "turn") {
+      turn.set(current.from + (dx / Math.min(current.shirtHeight * 0.6, MAX_TURN_PX)) * 180);
+    } else {
+      drop.set(Math.max(0, current.from + dy));
+    }
   };
 
   const onPointerEnd = (event: PointerEvent<HTMLDivElement>) => {
     const current = drag.current;
     if (!current || current.pointerId !== event.pointerId) return;
     drag.current = null;
-    if (!current.moved) return;
-    goTo(Math.round(position.get() + position.getVelocity() * 0.12));
+    if (!current.mode) return;
+    if (current.mode === "browse") {
+      goTo(Math.round(position.get() + position.getVelocity() * 0.12));
+    } else if (current.mode === "turn") {
+      // At most one half turn per drag, however hard the flick.
+      const flick = turn.get() + turn.getVelocity() * 0.15;
+      settleTurn(Math.min(current.from + 180, Math.max(current.from - 180, flick)));
+    } else if (drop.get() > PUSH_BACK_PX || drop.getVelocity() > PUSH_BACK_SPEED) {
+      pushBack();
+    } else {
+      cancelDrop();
+    }
     // The click that ends a mouse drag arrives first; later clicks are real.
     setTimeout(() => {
       suppressClick.current = false;
@@ -163,78 +248,108 @@ export function Rail({ outfits }: { outfits: Outfit[] }) {
   const fade = { duration: 0.25 };
 
   return (
-    <section aria-label="Outfits on the rail" className="flex flex-1 flex-col justify-between">
-      <div
-        ref={stage}
-        className="relative flex-1 cursor-grab touch-pan-y select-none active:cursor-grabbing"
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerEnd}
-        onPointerCancel={onPointerEnd}
-        onClickCapture={(event) => {
-          if (!suppressClick.current) return;
-          suppressClick.current = false;
-          event.preventDefault();
-          event.stopPropagation();
-        }}
+    <MotionConfig reducedMotion="user">
+      <section
+        aria-label="Outfits on the rail"
+        className={`relative flex flex-1 flex-col ${open ? "lg:grid" : "justify-between"}`}
       >
-        <div className="rail relative mt-2">
-          <AnimatePresence initial={false}>
-            <motion.p
-              key={outfit.slug}
+        <div
+          ref={stage}
+          className={`relative isolate cursor-grab touch-pan-y select-none active:cursor-grabbing ${open ? "lg:[grid-area:1/1]" : "flex-1"}`}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerEnd}
+          onPointerCancel={onPointerEnd}
+          onClickCapture={(event) => {
+            if (!suppressClick.current) return;
+            suppressClick.current = false;
+            event.preventDefault();
+            event.stopPropagation();
+          }}
+        >
+          <div className="rail relative mt-2" data-open={open}>
+            <AnimatePresence initial={false}>
+              <motion.p
+                key={outfit.slug}
+                aria-hidden
+                initial={{ opacity: 0 }}
+                animate={{ opacity: open ? 0 : 1 }}
+                exit={{ opacity: 0 }}
+                transition={fade}
+                className="pointer-events-none absolute inset-x-0 top-[46%] -translate-y-1/2 text-center font-display text-[29vw] leading-none whitespace-nowrap text-lettering uppercase"
+              >
+                {outfit.place}
+              </motion.p>
+            </AnimatePresence>
+
+            <div aria-hidden className="absolute inset-x-[8%] bottom-0 h-8 rounded-[50%] bg-ink/20 blur-xl" />
+
+            <ul>
+              {outfits.map((item, index) => (
+                <RackItem
+                  key={item.slug}
+                  outfit={item}
+                  index={index}
+                  active={index === active}
+                  position={position}
+                  swing={swing}
+                  open={open}
+                  pulled={index === pulledIndex}
+                  turned={turned}
+                  matched={matched}
+                  pull={pull}
+                  turn={turn}
+                  drop={drop}
+                  onSelect={select}
+                  onMatchHover={setMatchHovered}
+                  onMatchToggle={() => setMatchPinned((pinned) => !pinned)}
+                />
+              ))}
+            </ul>
+
+            {/* Fetched ahead, so the trousers are ready to slide out on the first click. */}
+            <div aria-hidden className="pointer-events-none absolute size-0 overflow-hidden">
+              <TrousersImage outfit={outfit} alt="" />
+            </div>
+
+            <AnimatePresence>
+              {open && <MatchedTrousers key={pulledIndex} outfit={outfits[pulledIndex]} matched={matched} />}
+            </AnimatePresence>
+
+            {/* In front of the hooks, so they read as looped over the rod. */}
+            <div
               aria-hidden
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={fade}
-              className="pointer-events-none absolute inset-x-0 top-[46%] -translate-y-1/2 text-center font-display text-[29vw] leading-none whitespace-nowrap text-lettering uppercase"
-            >
-              {outfit.place}
-            </motion.p>
-          </AnimatePresence>
+              className="pointer-events-none absolute inset-x-0 top-(--rod-y) z-200 h-2 bg-rod shadow-[0_5px_8px_-2px_rgb(0_0_0/0.25)] md:h-2.5"
+            />
+          </div>
+        </div>
 
-          <div
-            aria-hidden
-            className="absolute inset-x-[8%] bottom-0 h-8 rounded-[50%] bg-ink/20 blur-xl"
+        {open ? (
+          <DetailsPanel
+            key={pulledIndex}
+            outfit={outfits[pulledIndex]}
+            turned={turned}
+            onTurn={turnAround}
+            onBack={pushBack}
           />
-
-          <ul>
-            {outfits.map((item, index) => (
-              <RackItem
-                key={item.slug}
-                outfit={item}
-                index={index}
-                active={index === active}
-                position={position}
-                swing={swing}
-                onSelect={goTo}
-              />
-            ))}
-          </ul>
-
-          {/* In front of the hooks, so they read as looped over the rod. */}
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-x-0 top-(--rod-y) z-200 h-2 bg-rod shadow-[0_5px_8px_-2px_rgb(0_0_0/0.25)] md:h-2.5"
-          />
-        </div>
-      </div>
-
-      <div className="grid justify-items-center gap-3 px-5 pt-1 pb-2 md:pb-4 md:grid-cols-3 md:items-end md:px-10">
-        <div aria-live="polite" className="text-center md:justify-self-start md:text-left">
-          <h2 className="font-serif text-3xl leading-tight italic md:text-4xl">{outfit.name}</h2>
-          <p className="mt-1 text-sm text-ink-soft">
-            {outfit.shirtColour} shirt, {outfit.trouserPattern} trousers
-          </p>
-          <p className="text-base md:mt-1 font-semibold tabular-nums">{formatPrice(outfit.price)}</p>
-        </div>
-        <div className="order-last md:order-none">
-          <HintLine />
-        </div>
-        <div className="md:justify-self-end">
-          <Counter index={active} total={outfits.length} onStep={(step) => goTo(target.current + step)} />
-        </div>
-      </div>
-    </section>
+        ) : (
+          <div className="grid justify-items-center gap-3 px-5 pt-1 pb-2 md:pb-4 md:grid-cols-3 md:items-end md:px-10">
+            <div aria-live="polite" className="text-center md:justify-self-start md:text-left">
+              <h2 className="font-serif text-3xl leading-tight italic md:text-4xl">{outfit.name}</h2>
+              <p className="mt-1 text-sm text-ink-soft">
+                {outfit.shirtColour} shirt, {outfit.trouserPattern} trousers
+              </p>
+              <p className="text-base md:mt-1 font-semibold tabular-nums">{formatPrice(outfit.price)}</p>
+            </div>
+            <div className="order-last md:order-none">
+              <HintLine />
+            </div>
+            <div className="md:justify-self-end">
+              <Counter index={active} total={outfits.length} onStep={(step) => goTo(target.current + step)} />
+            </div>
+          </div>
+        )}
+      </section>
+    </MotionConfig>
   );
 }
