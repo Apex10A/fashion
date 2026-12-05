@@ -1,0 +1,107 @@
+# CLAUDE.md: "The Rail" (outfit rack store for Nigerian menswear)
+
+A menswear catalogue that behaves like a real clothing rack. Each outfit is a plain shirt plus Ankara trousers, and a small patch of the trouser fabric on the shirt's chest pocket tells you which trousers go with it. Shirts hang on a rod. You push along the rod to browse, pull one out to see it with its matching trousers, turn it around to see the back, and push it back or hang it on a hook to shortlist it. Desktop and mobile.
+
+Owner: Praise Afolabi (Nigerian frontend engineer). Goals: (1) a standout portfolio piece, (2) something sellable to Nigerian fashion sellers (tailors, Ankara and Aso-ebi sellers, Instagram vendors).
+
+## The idea in one paragraph
+Nigerian menswear is often sold with Ankara trousers matched to plain shirts. Buyers struggle to see the match in flat WhatsApp photos. This product shows the match: browse a rack of shirts, spot the Ankara patch on the pocket, pull the outfit out and see the trousers. It is menswear only for now.
+
+## Reference (mechanics only)
+`/reference` holds screenshots of a store UI I love (a shirt on a hanger with a front/back toggle, a rack of shirts in perspective, editorial italic product names, a counter like 01/08, a hint line "Scroll · Select · Explain", and a model photo that changes outfit as you scroll).
+Take the MECHANICS and the calm editorial feel. Do NOT copy its brand, name, layout, copy or colours. Build an original identity (see Brand).
+
+## Stack
+Next.js (App Router), TypeScript strict, Tailwind, Framer Motion (`motion`), Supabase (Postgres + Storage), Zod, Vercel. No WebGL in v1. Use CSS 3D transforms (`perspective`, `translateZ`, `rotateY`). Add shaders later only if it clearly earns it.
+
+## Assets (already generated, AI-made demo images)
+Raw images live in `/assets/raw` (JPEG), up to 3 per outfit, named:
+- `01-trousers.jpg` (Ankara trousers on a clip hanger, front)
+- `01-shirt-front.jpg` (plain shirt on a hanger, Ankara patch on the chest pocket)
+- `01-shirt-back.jpg` (same shirt, back; optional, see Product rule 3)
+...and so on for `02` to `06`. There are 6 outfits. Currently 12 images: the 6 shirt backs have not been supplied yet. Backgrounds are a plain light grey wall.
+
+### Your job on assets (do this first)
+1. Write `scripts/cutout.py` using `rembg` (`pip install "rembg[cpu]" pillow`). For each raw image: remove the background, trim transparent margins, resize to max 900px wide, save as transparent WebP in `public/products/` with the same base name.
+2. Keep the hanger and hook in the cut-out. Fine edges matter more than speed.
+3. Build `scripts/contact-sheet.py` that tiles all outputs on a checkerboard and a dark background so I can inspect edges. Flag any image with a visibly broken edge (holes, halos, missing hook) and tell me which ones. Do not silently ship bad cut-outs.
+4. If the rembg model cannot be downloaded, say so and suggest an alternative instead of faking it.
+5. Never edit files in `/assets/raw`. They are originals.
+
+The images are AI-generated demo assets. Show a small "Demo images (AI-generated)" note in the footer.
+
+## Gestures: each one must DO something
+| Gesture (desktop / mobile) | Action | Result |
+|---|---|---|
+| Scroll or drag along rod / swipe left-right | Browse | Shirts slide along the rod, the nearest one comes forward |
+| Click or tap a shirt | Pull out | Shirt lifts off the rod, centres, details panel opens, the matching trousers appear beside it |
+| Hover or tap the pocket patch | Match | A thin line or glow links the pocket patch to the trousers and the pattern highlights |
+| "Turn around" button, or drag horizontally while pulled out | Flip | Shirt rotates to its back photo |
+| Drag down, Esc, or "Back to rail" | Push back | Outfit returns to its slot |
+| Tap the hook / "Shortlist" | Save | Outfit hangs on a side hook; shortlist count updates |
+| "Order on WhatsApp" | Order | Opens wa.me link with outfit name, size and price prefilled |
+
+If a gesture does not do something useful, cut it.
+
+## Product rules
+1. v1 is a CATALOGUE with WhatsApp ordering. No cart, no payments, no inventory sync. Checkout comes only after a real seller asks.
+2. An outfit = shirt + trousers sold together as one set. Size picker (shirt size and waist) and price are shown, but "Order" goes to WhatsApp.
+3. Every outfit has: name, price (NGN), shirt colour, trouser pattern name, fabric, fit, made-in, sizes, and three images (shirt front, shirt back, trousers). Back image is optional: if missing, the flip shows a "detail side" card (fabric, fit, sizes) instead.
+4. Fallback is mandatory: a plain responsive grid shown when `prefers-reduced-motion`, on low-end devices (`navigator.deviceMemory <= 2` or `hardwareConcurrency <= 4`), or when the user taps "Grid view". The grid uses the same data and the same details panel.
+5. Mobile first. Test at 360px width on a throttled connection.
+6. Performance: first two shirts eager, others lazy. `next/image`, WebP, max 900px wide. Total first-load images under about 600 KB.
+7. Accessibility: the rail is also keyboard-navigable (arrow keys move, Enter pulls out, Esc pushes back); focus rings; alt text per image.
+8. WhatsApp link preview and OG image per outfit.
+
+## Brand (placeholder, make it config-driven)
+Everything brand-specific lives in `src/brand.ts` (name, tagline, WhatsApp number, currency, palette, fonts, hero copy) so the same build can be re-skinned for each seller. That is how this becomes a product.
+Demo label (fictional): "Sade Atelier". Season line: "Harmattan 26 · The Rail".
+Look: warm off-white wall, soft floor shadow under the rack, one dark rod, a condensed bold display face for headlines, an italic serif for outfit names, a small mono or sans for UI hints. Calm and editorial, not loud. The Ankara trousers are the colour; everything else stays quiet so the patterns pop. Do not use Adinkra or Kente (Ghanaian).
+
+## Data model (Supabase)
+- `stores`: id, slug, name, whatsapp, currency, theme jsonb
+- `outfits`: id, store_id, slug, name, price, shirt_colour, trouser_pattern, fabric, fit, made_in, shirt_sizes text[], waist_sizes text[], sort, published
+- `outfit_images`: id, outfit_id, kind ('shirt_front' | 'shirt_back' | 'trousers' | 'model'), url, width, height
+- Shortlist is client-side (localStorage) in v1.
+RLS: public read of published rows. Writes via a simple admin route behind Supabase Auth.
+
+### Seed data (6 demo outfits, placeholder names and prices)
+| # | Name | Trouser pattern | Shirt | Price (NGN) |
+|---|---|---|---|---|
+| 01 | The Marina Set | orange and navy geometric | white | 78,000 |
+| 02 | The Ikoyi Set | blue and yellow bold | black | 85,000 |
+| 03 | The Surulere Set | green and gold | cream | 72,000 |
+| 04 | The Yaba Set | red and black | white | 68,000 |
+| 05 | The Ajah Set | indigo and white | light blue | 74,000 |
+| 06 | The Lekki Set | burgundy and mustard | charcoal grey | 92,000 |
+Fabric: cotton shirt, Ankara wax-print cotton trousers. Fit: relaxed straight. Made in: Nigeria (demo).
+
+## Components
+`Rail` (rod + positioned shirts), `RackItem` (hanger, two faces, pull and flip states), `MatchedTrousers` (appears beside the pulled-out shirt, with the pocket link), `DetailsPanel`, `HookBar` (shortlist), `Counter` (01 / 06), `HintLine`, `GridFallback`, `OrderButton`.
+
+## Motion rules
+- Spring physics, not linear tweens. Slight swing (rotateZ 1 to 2 degrees) when a shirt is pushed. Shirts further from the centre are smaller, dimmer and angled.
+- The trousers slide in from the side when the shirt is pulled out; they should feel like they were hanging just behind it.
+- Nothing animates for longer than about 600 ms except the flip.
+- Respect `prefers-reduced-motion`: swap to fades.
+
+## Later (not v1): "Try it on" mode
+A second view where one man stands in the middle and the outfit changes as you pick pieces (one base model photo, then the same man, same pose, wearing each outfit). Do not build this now. Keep the data model ready: `outfit_images.kind = 'model'`.
+
+## Build order
+0. Cut-out script and contact sheet (see Assets). Show me the contact sheet before continuing.
+1. Static rail with the 6 shirts, perspective layout, keyboard and drag to browse.
+2. Pull out, matched trousers, flip, push back, details panel.
+3. Mobile swipe and tap; test on a real phone.
+4. Grid fallback plus device detection.
+5. Supabase data, seed script, outfit pages and OG images.
+6. Shortlist hooks and WhatsApp order.
+7. Admin upload route (name, price, 3 photos).
+8. Deploy to Vercel; Lighthouse mobile 90 or higher; record a demo video.
+
+## Working rules for Claude
+- Plan first (Plan mode) for each build-order step, then implement.
+- Commit after each working step.
+- Never claim a feature works until it runs in the browser.
+- Ask before adding dependencies beyond the stack above.
+- Keep this file as the source of truth. If a decision changes, tell me and update it.
