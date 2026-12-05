@@ -56,7 +56,7 @@ If a gesture does not do something useful, cut it.
 ## Brand (placeholder, make it config-driven)
 Everything brand-specific lives in `src/brand.ts` (name, tagline, WhatsApp number, currency, palette, fonts, hero copy) so the same build can be re-skinned for each seller. That is how this becomes a product.
 Demo label (fictional): "Sade Atelier". Season line: "Harmattan 26 · Six sets, cut to match". Hint line: "Push the rail · Pull one out · Find its match".
-Look: warm off-white wall, soft floor shadow under the rack, one dark rod, a condensed bold display face for headlines, an italic serif for outfit names, a small mono or sans for UI hints. Calm and editorial, not loud. The Ankara trousers are the colour; everything else stays quiet so the patterns pop. Do not use Adinkra or Kente (Ghanaian).
+Look: warm off-white wall, soft floor shadow under the rack, one dark rod, a condensed bold display face for headlines, an italic serif for outfit names, a small mono or sans for UI hints. The active outfit's place name (Marina, Ikoyi...) is painted large on the wall behind the rail. Calm and editorial, not loud. The Ankara trousers are the colour; everything else stays quiet so the patterns pop. Do not use Adinkra or Kente (Ghanaian).
 
 ## Data model (Supabase)
 - `stores`: id, slug, name, whatsapp, currency, theme jsonb

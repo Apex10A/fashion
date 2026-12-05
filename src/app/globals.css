@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+/* Colours and fonts come from src/brand.ts and src/fonts.ts via layout.tsx. */
+@theme inline {
+  --color-wall: var(--wall);
+  --color-lettering: var(--lettering);
+  --color-rod: var(--rod);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --font-display: var(--brand-display), "Arial Narrow", sans-serif;
+  --font-serif: var(--brand-serif), Georgia, serif;
+  --font-sans: var(--brand-ui), system-ui, sans-serif;
+}
+
+body {
+  background: var(--wall);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.room {
+  background:
+    radial-gradient(ellipse 60% 55% at 50% 38%, var(--wall-light), transparent),
+    linear-gradient(var(--wall) 78%, var(--floor) 100%);
+}
+
+/* Every distance on the rail is a share of the shirt height, so the whole rack
+   scales together. */
+.rail {
+  --shirt-h: min(50svh, 98vw);
+  --rod-y: 1rem;
+  --gap-near: calc(var(--shirt-h) * 0.54);
+  --gap-far: calc(var(--shirt-h) * 0.25);
+  height: calc(var(--shirt-h) + var(--rod-y) + 1.75rem);
+}
+
+@media (min-width: 768px) {
+  .rail {
+    --shirt-h: min(60svh, 640px);
+    --gap-near: calc(var(--shirt-h) * 0.66);
+    --gap-far: calc(var(--shirt-h) * 0.3);
+  }
+}
