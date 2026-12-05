@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import type { CSSProperties } from "react";
 import { brand } from "@/brand";
 import { fontVariables } from "@/fonts";
+import { chooseViewScript } from "@/view";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -23,8 +24,12 @@ const palette = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-NG" className={`${fontVariables} antialiased`} style={palette}>
-      <body className="font-sans">{children}</body>
+    // The script sets data-view on <html> before React loads.
+    <html lang="en-NG" className={`${fontVariables} antialiased`} style={palette} suppressHydrationWarning>
+      <body className="font-sans">
+        <script dangerouslySetInnerHTML={{ __html: chooseViewScript }} />
+        {children}
+      </body>
     </html>
   );
 }

@@ -10,6 +10,7 @@ export const brand = {
   season: "Harmattan 26 · Six sets, cut to match",
   hint: "Push the rail · Pull one out · Find its match",
   matchHint: "The pocket is cut from the trouser fabric. Touch it to see the match.",
+  gridHint: "Pick a set to see the shirt with its trousers",
   imageNote: "Demo images (AI-generated)",
   /** International format, digits only. Placeholder until a real seller is set up. */
   whatsapp: "2340000000000",
