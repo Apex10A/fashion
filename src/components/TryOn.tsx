@@ -109,8 +109,10 @@ function Figure({ outfit }: { outfit: Outfit | null }) {
   return (
     // Narrower than the 3:4 photos: their empty sides are cropped, so he fits a phone.
     <div className="relative grid aspect-9/16 h-[min(62svh,calc((100vw-2.5rem)*16/9))] place-items-center">
-      {/* A soft shadow on the floor where he stands. */}
-      <div className="absolute bottom-[1.5%] h-[3%] w-[38%] rounded-[50%] bg-ink/25 blur-md" aria-hidden="true" />
+      {/* A soft shadow on the floor where he stands; not under the shirt-and-trousers fallback. */}
+      {image && (
+        <div className="absolute bottom-[1.5%] h-[3%] w-[38%] rounded-[50%] bg-ink/25 blur-md" aria-hidden="true" />
+      )}
       <AnimatePresence initial={false}>
         <motion.div
           key={key}
