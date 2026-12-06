@@ -4,6 +4,7 @@ import { cacheLife } from "next/cache";
 import { ImageResponse } from "next/og";
 import { brand } from "@/brand";
 import type { Outfit, ProductImage } from "@/data/types";
+import { previewPathFor } from "@/lib/photo-paths";
 
 /** Smaller than the usual 1200x630 so the PNG stays under WhatsApp's ~300 KB preview limit. */
 export const ogSize = { width: 720, height: 378 };
@@ -19,15 +20,23 @@ const price = new Intl.NumberFormat(brand.locale, {
 });
 
 /**
- * Link previews cannot read WebP, so scripts/og-images.py keeps a JPEG copy of
- * each cut-out in public/og. An image without one is left out of the preview.
+ * Link previews cannot read WebP, so each photo has a JPEG copy: in public/og
+ * for the demo photos (scripts/og-images.py), and next to the photo in Storage
+ * for uploads (made in the browser by /admin). A photo without one is left out.
  */
 async function copyFor(image: ProductImage, height: number) {
   "use cache";
   cacheLife("max");
-  const name = path.basename(image.src).replace(/\.\w+$/, ".jpg");
   try {
-    const file = await readFile(path.join(process.cwd(), "public", "og", name));
+    let file: Buffer;
+    if (/^https?:/.test(image.src)) {
+      const response = await fetch(previewPathFor(image.src));
+      if (!response.ok) return null;
+      file = Buffer.from(await response.arrayBuffer());
+    } else {
+      const name = path.basename(image.src).replace(/\.\w+$/, ".jpg");
+      file = await readFile(path.join(process.cwd(), "public", "og", name));
+    }
     return {
       src: `data:image/jpeg;base64,${file.toString("base64")}`,
       width: Math.round((height * image.width) / image.height),

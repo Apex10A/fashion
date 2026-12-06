@@ -63,11 +63,17 @@ Look: warm off-white wall, soft floor shadow under the rack, one dark rod, a con
 - `outfits`: id, store_id, slug, name, place, price, shirt_colour, trouser_pattern, fabric, fit, made_in, shirt_sizes text[], waist_sizes text[], patch jsonb, sort, published
   - `place`: the name painted on the wall. `patch`: pocket position on the front photo as fractions {x, y, width, height}, used to draw the match line.
 - Schema and policies: `supabase/schema.sql`. Seed: `npm run seed:sql` writes `supabase/seed.sql` from `src/data/seed.ts`; run both in the Supabase SQL editor.
-- Image URLs point at `public/products` for now; Storage arrives with the admin upload (step 7). Link previews use JPEG copies from `scripts/og-images.py`, because the preview renderer cannot read WebP.
+- Demo image URLs point at `public/products`; uploads go to the public Storage bucket `products` as `{slug}/{kind}-{stamp}.webp`. Link previews need JPEG (the preview renderer cannot read WebP): `scripts/og-images.py` makes them in `public/og` for the demo photos, and `/admin` uploads one beside each photo as `.og.jpg`.
 - `outfit_images`: id, outfit_id, kind ('shirt_front' | 'shirt_back' | 'trousers' | 'model'), url, width, height
 - Shortlist is client-side (localStorage) in v1. The hook sits in the header beside the view switch; saved shirts hang from it and it opens the list.
 - The WhatsApp number comes from `stores.whatsapp` (falls back to `brand.whatsapp`). Ordering needs both sizes chosen; the message template is `orderMessage` in `src/brand.ts`.
 RLS: public read of published rows. Writes via a simple admin route behind Supabase Auth.
+
+### Admin (`/admin`)
+- Sign-in is an emailed magic link (Supabase Auth, client side). Admins are the emails in `public.admins`; `supabase/admin.sql` adds that table, `is_admin()`, the write policies and the Storage bucket. RLS is the real guard, not the page.
+- Add a set: details, three photos (already cut out; shrunk to 900px WebP in the browser, with a warning if nothing is see-through), and a box dragged around the pocket patch. List: publish/take down, delete (also removes its photos).
+- After a change, the `refreshCatalogue` server action checks `is_admin` with the admin's token and calls `updateTag("outfits")`; if that fails the store still catches up within the hour.
+- v1 does not edit an existing set: delete and add again. Cutting out backgrounds stays in `scripts/cutout.py`.
 
 ### Seed data (6 demo outfits, placeholder names and prices)
 | # | Name | Trouser pattern | Shirt | Price (NGN) |
