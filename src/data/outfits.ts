@@ -29,7 +29,9 @@ const outfitRow = z.object({
   outfit_images: z.array(image),
 });
 
-const storeRow = z.object({ outfits: z.array(outfitRow) });
+const storeRow = z.object({ whatsapp: z.string(), outfits: z.array(outfitRow) });
+
+export type Store = { whatsapp: string; outfits: Outfit[] };
 
 type ImageRow = z.infer<typeof image>;
 
@@ -64,8 +66,8 @@ function toOutfit(row: z.infer<typeof outfitRow>): Outfit | null {
   };
 }
 
-/** The store's published outfits, in rail order. */
-export async function getOutfits(): Promise<Outfit[]> {
+/** The store's order number and published outfits, in rail order. */
+export async function getStore(): Promise<Store> {
   "use cache";
   cacheLife("hours");
   cacheTag("outfits");
@@ -73,7 +75,7 @@ export async function getOutfits(): Promise<Outfit[]> {
   const { data, error } = await supabase
     .from("stores")
     .select(
-      "outfits (slug, name, place, price, shirt_colour, trouser_pattern, fabric, fit, made_in, shirt_sizes, waist_sizes, patch, sort, outfit_images (kind, url, width, height))",
+      "whatsapp, outfits (slug, name, place, price, shirt_colour, trouser_pattern, fabric, fit, made_in, shirt_sizes, waist_sizes, patch, sort, outfit_images (kind, url, width, height))",
     )
     .eq("slug", brand.storeSlug)
     .order("sort", { referencedTable: "outfits" })
@@ -82,8 +84,14 @@ export async function getOutfits(): Promise<Outfit[]> {
   if (error) throw new Error(`Could not load outfits from Supabase: ${error.message}`);
   if (!data) throw new Error(`No store with slug "${brand.storeSlug}" in Supabase. Run supabase/seed.sql.`);
 
-  return storeRow
-    .parse(data)
-    .outfits.map(toOutfit)
-    .filter((outfit): outfit is Outfit => outfit !== null);
+  const store = storeRow.parse(data);
+  return {
+    // Digits only, as wa.me links need. The brand file is the fallback.
+    whatsapp: store.whatsapp.replace(/\D/g, "") || brand.whatsapp,
+    outfits: store.outfits.map(toOutfit).filter((outfit): outfit is Outfit => outfit !== null),
+  };
+}
+
+export async function getOutfits(): Promise<Outfit[]> {
+  return (await getStore()).outfits;
 }

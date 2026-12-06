@@ -1,0 +1,142 @@
+"use client";
+
+import { AnimatePresence, motion } from "motion/react";
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useId, useRef, useState } from "react";
+import { formatPrice } from "@/brand";
+import type { Outfit } from "@/data/types";
+import { useShortlist } from "@/shortlist";
+
+const SHOWN_ON_HOOK = 3;
+
+/** The side hook: saved sets hang from it, and it opens the list of them. */
+export function HookBar({ outfits }: { outfits: Outfit[] }) {
+  const { slugs, remove } = useShortlist();
+  const saved = slugs
+    .map((slug) => outfits.find((outfit) => outfit.slug === slug))
+    .filter((outfit): outfit is Outfit => outfit !== undefined);
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+  const root = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: Event) => {
+      if (
+        event instanceof KeyboardEvent
+          ? event.key === "Escape"
+          : !root.current?.contains(event.target as Node)
+      ) {
+        setOpen(false);
+      }
+    };
+    window.addEventListener("keydown", close);
+    window.addEventListener("pointerdown", close);
+    return () => {
+      window.removeEventListener("keydown", close);
+      window.removeEventListener("pointerdown", close);
+    };
+  }, [open]);
+
+  return (
+    <div ref={root} className="relative">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        aria-label={`Shortlist, ${saved.length} ${saved.length === 1 ? "set" : "sets"}`}
+        onClick={() => setOpen((value) => !value)}
+        className="relative flex h-11 cursor-pointer items-start gap-0.5 rounded-full border border-ink/25 pt-1.5 pr-3 pl-2 transition-colors hover:border-ink"
+      >
+        <svg
+          viewBox="0 0 20 24"
+          className="h-6 w-5 shrink-0"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          aria-hidden
+        >
+          <path d="M10 22V9a3.5 3.5 0 1 0-3.5-3.5M3 22h14" />
+        </svg>
+        <span className="flex h-7 items-start -space-x-1.5" aria-hidden>
+          <AnimatePresence initial={false}>
+            {saved.slice(-SHOWN_ON_HOOK).map((outfit) => (
+              <motion.span
+                key={outfit.slug}
+                className="block origin-top"
+                initial={{ y: -14, opacity: 0, rotate: -12 }}
+                animate={{ y: 0, opacity: 1, rotate: 0 }}
+                exit={{ y: -10, opacity: 0 }}
+                transition={{ type: "spring", stiffness: 260, damping: 12 }}
+              >
+                <Image
+                  src={outfit.shirtFront.src}
+                  width={20}
+                  height={26}
+                  alt=""
+                  sizes="20px"
+                  className="h-6.5 w-auto"
+                />
+              </motion.span>
+            ))}
+          </AnimatePresence>
+        </span>
+        <span className="self-center pl-1 text-sm font-semibold tabular-nums">{saved.length}</span>
+      </button>
+
+      {open && (
+        <div
+          id={panelId}
+          className="absolute top-13 right-0 z-300 w-[min(20rem,calc(100vw-2.5rem))] rounded-xl border border-ink/15 bg-wall p-4 shadow-xl"
+        >
+          <p className="text-sm font-semibold">On the hook</p>
+          {saved.length === 0 ? (
+            <p className="mt-2 text-sm text-ink-soft">Nothing yet. Pull out a set and tap Shortlist.</p>
+          ) : (
+            <ul className="mt-3 grid gap-3">
+              {saved.map((outfit) => (
+                <li key={outfit.slug} className="flex items-center gap-3">
+                  <Link
+                    href={`/outfits/${outfit.slug}`}
+                    onClick={() => setOpen(false)}
+                    className="flex flex-1 items-center gap-3 rounded-md hover:bg-ink/5"
+                  >
+                    <Image
+                      src={outfit.shirtFront.src}
+                      width={36}
+                      height={48}
+                      alt=""
+                      sizes="36px"
+                      className="h-12 w-auto"
+                    />
+                    <span>
+                      <span className="block font-serif text-lg leading-tight italic">{outfit.name}</span>
+                      <span className="block text-sm tabular-nums">{formatPrice(outfit.price)}</span>
+                    </span>
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => remove(outfit.slug)}
+                    aria-label={`Take ${outfit.name} off the hook`}
+                    className="grid size-11 cursor-pointer place-items-center rounded-full text-ink-soft hover:text-ink"
+                  >
+                    <svg
+                      viewBox="0 0 16 16"
+                      className="size-4"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      aria-hidden
+                    >
+                      <path d="M3 3l10 10M13 3 3 13" />
+                    </svg>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { brand, formatPrice } from "@/brand";
 import { StorePage } from "@/components/StorePage";
-import { getOutfits } from "@/data/outfits";
+import { getOutfits, getStore } from "@/data/outfits";
 
 export async function generateStaticParams() {
   const outfits = await getOutfits();
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: PageProps<"/outfits/[slug]">)
 
 export default async function OutfitPage({ params }: PageProps<"/outfits/[slug]">) {
   const { slug } = await params;
-  const outfits = await getOutfits();
-  if (!outfits.some((outfit) => outfit.slug === slug)) notFound();
-  return <StorePage outfits={outfits} openSlug={slug} />;
+  const store = await getStore();
+  if (!store.outfits.some((outfit) => outfit.slug === slug)) notFound();
+  return <StorePage store={store} openSlug={slug} />;
 }

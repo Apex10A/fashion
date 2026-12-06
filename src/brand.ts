@@ -14,8 +14,8 @@ export const brand = {
   matchHint: "The pocket is cut from the trouser fabric. Touch it to see the match.",
   gridHint: "Pick a set to see the shirt with its trousers",
   imageNote: "Demo images (AI-generated)",
-  /** International format, digits only. Placeholder until a real seller is set up. */
-  whatsapp: "2340000000000",
+  /** International format, digits only. Supabase stores.whatsapp wins when set. */
+  whatsapp: "2348160862773",
   locale: "en-NG",
   currency: "NGN",
   palette: {
@@ -37,3 +37,14 @@ const price = new Intl.NumberFormat(brand.locale, {
 });
 
 export const formatPrice = (amount: number) => price.format(amount);
+
+type Order = { outfit: string; price: number; shirtSize: string; waist: string; url: string };
+
+/** The WhatsApp message a buyer sends. Sellers can reword it here. */
+export const orderMessage = ({ outfit, price, shirtSize, waist, url }: Order) =>
+  [
+    `Hello ${brand.name}, I would like to order ${outfit} (${formatPrice(price)}).`,
+    `Shirt size: ${shirtSize}`,
+    `Waist: ${waist} in`,
+    url,
+  ].join("\n");

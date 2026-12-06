@@ -1,6 +1,6 @@
 import { StorePage } from "@/components/StorePage";
-import { getOutfits } from "@/data/outfits";
+import { getStore } from "@/data/outfits";
 
 export default async function Home() {
-  return <StorePage outfits={await getOutfits()} />;
+  return <StorePage store={await getStore()} />;
 }

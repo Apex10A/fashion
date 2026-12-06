@@ -44,7 +44,16 @@ type Picture = Awaited<ReturnType<typeof copyFor>>;
 function Rack({ pictures }: { pictures: Picture[] }) {
   return (
     <>
-      <div style={{ display: "flex", alignItems: "flex-start", gap: 12, position: "absolute", top: 20, left: 32 }}>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "flex-start",
+          gap: 12,
+          position: "absolute",
+          top: 20,
+          left: 32,
+        }}
+      >
         {pictures.map((picture, index) =>
           // eslint-disable-next-line @next/next/no-img-element -- drawn into a PNG, not served as HTML
           picture ? <img key={index} {...picture} alt="" /> : null,
@@ -68,19 +77,17 @@ const textColumn = {
 export async function outfitPreview(outfit: Outfit) {
   const pictures = await Promise.all([copyFor(outfit.shirtFront, 315), copyFor(outfit.trousers, 315)]);
   return new ImageResponse(
-    (
-      <div style={{ display: "flex", width: "100%", height: "100%", background: wall, position: "relative" }}>
-        <Rack pictures={pictures} />
-        <div style={{ ...textColumn, top: 108 }}>
-          <div style={{ fontSize: 16, color: inkSoft }}>{brand.name}</div>
-          <div style={{ fontSize: 36, lineHeight: 1.05, marginTop: 7 }}>{outfit.name}</div>
-          <div style={{ fontSize: 16, color: inkSoft, marginTop: 11 }}>
-            {`${outfit.shirtColour} shirt, ${outfit.trouserPattern} trousers`}
-          </div>
-          <div style={{ fontSize: 27, marginTop: 14 }}>{price.format(outfit.price)}</div>
+    <div style={{ display: "flex", width: "100%", height: "100%", background: wall, position: "relative" }}>
+      <Rack pictures={pictures} />
+      <div style={{ ...textColumn, top: 108 }}>
+        <div style={{ fontSize: 16, color: inkSoft }}>{brand.name}</div>
+        <div style={{ fontSize: 36, lineHeight: 1.05, marginTop: 7 }}>{outfit.name}</div>
+        <div style={{ fontSize: 16, color: inkSoft, marginTop: 11 }}>
+          {`${outfit.shirtColour} shirt, ${outfit.trouserPattern} trousers`}
         </div>
+        <div style={{ fontSize: 27, marginTop: 14 }}>{price.format(outfit.price)}</div>
       </div>
-    ),
+    </div>,
     ogSize,
   );
 }
@@ -90,15 +97,13 @@ export async function storePreview(outfits: Outfit[]) {
   const [first] = outfits;
   const pictures = await Promise.all([copyFor(first.shirtFront, 315), copyFor(first.trousers, 315)]);
   return new ImageResponse(
-    (
-      <div style={{ display: "flex", width: "100%", height: "100%", background: wall, position: "relative" }}>
-        <Rack pictures={pictures} />
-        <div style={{ ...textColumn, top: 135 }}>
-          <div style={{ fontSize: 42, fontWeight: 700, lineHeight: 1 }}>{brand.name}</div>
-          <div style={{ fontSize: 18, color: inkSoft, marginTop: 11 }}>{brand.tagline}</div>
-        </div>
+    <div style={{ display: "flex", width: "100%", height: "100%", background: wall, position: "relative" }}>
+      <Rack pictures={pictures} />
+      <div style={{ ...textColumn, top: 135 }}>
+        <div style={{ fontSize: 42, fontWeight: 700, lineHeight: 1 }}>{brand.name}</div>
+        <div style={{ fontSize: 18, color: inkSoft, marginTop: 11 }}>{brand.tagline}</div>
       </div>
-    ),
+    </div>,
     ogSize,
   );
 }
