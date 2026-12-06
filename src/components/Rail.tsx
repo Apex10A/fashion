@@ -13,7 +13,7 @@ import {
   useVelocity,
 } from "motion/react";
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
-import { formatPrice } from "@/brand";
+import { brand, formatPrice } from "@/brand";
 import type { Outfit } from "@/data/types";
 import { Counter } from "./Counter";
 import { DetailsPanel } from "./DetailsPanel";
@@ -350,7 +350,10 @@ export function Rail({ outfits, initialOpen, onOpenChange }: Props) {
               <p className="mt-1 text-sm text-ink-soft">
                 {outfit.shirtColour} shirt, {outfit.trouserPattern} trousers
               </p>
-              <p className="text-base md:mt-1 font-semibold tabular-nums">{formatPrice(outfit.price)}</p>
+              <p className="text-base font-semibold tabular-nums md:mt-1">
+                {formatPrice(outfit.price)}{" "}
+                <span className="text-sm font-normal text-ink-soft">{brand.priceNote}</span>
+              </p>
             </div>
             <div className="order-last md:order-none">
               <HintLine />

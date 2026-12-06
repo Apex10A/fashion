@@ -12,7 +12,7 @@ export function StorePage({ store, openSlug }: { store: Store; openSlug?: string
   return (
     <StoreProvider whatsapp={whatsapp}>
       <div className="room flex min-h-svh flex-col overflow-x-clip">
-        <header className="flex items-center justify-between gap-4 px-5 pt-4 md:px-10 md:pt-6">
+        <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-5 pt-4 md:flex-nowrap md:px-10 md:pt-6">
           <div className="md:flex md:items-baseline md:gap-6">
             <p className="font-display text-2xl leading-none md:text-3xl">
               <Link href="/">{brand.name}</Link>
@@ -20,7 +20,8 @@ export function StorePage({ store, openSlug }: { store: Store; openSlug?: string
             {/* Left out on phones: no room beside the hook and view switch. */}
           <p className="mt-1 hidden text-xs text-ink-soft sm:block md:mt-0 md:text-sm">{brand.season}</p>
           </div>
-          <div className="flex items-center gap-2">
+          {/* On phones the view switch takes its own row, so it has room for words. */}
+          <div className="contents md:flex md:items-center md:gap-2">
             <HookBar outfits={outfits} />
             <ViewToggle />
           </div>

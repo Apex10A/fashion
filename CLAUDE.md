@@ -57,6 +57,12 @@ If a gesture does not do something useful, cut it.
 Everything brand-specific lives in `src/brand.ts` (name, tagline, WhatsApp number, currency, palette, fonts, hero copy) so the same build can be re-skinned for each seller. That is how this becomes a product.
 Demo label (fictional): "Sade Atelier". Season line: "Harmattan 26 · Six sets, cut to match" (hidden on phones under 640px, where the header has no room). Hint line: "Push the rail · Pull one out · Find its match".
 Look: warm off-white wall, soft floor shadow under the rack, one dark rod, a condensed bold display face for headlines, an italic serif for outfit names, a small mono or sans for UI hints. The active outfit's place name (Marina, Ikoyi...) is painted large on the wall behind the rail. Calm and editorial, not loud. The Ankara trousers are the colour; everything else stays quiet so the patterns pop. Do not use Adinkra or Kente (Ghanaian).
+Header: on phones the brand and the hook share the first row and the view switch (Rail · Grid · Try on, with words) has the second; on wider screens all sit on one row.
+
+### It must read as a SET, not a shirt
+A first-time visitor must see at once that each price buys shirt and trousers together:
+- On the rail, the front set's trousers hang just behind its shirt (a peek, same file as the preload, so no extra bytes). Pulling out slides them clear.
+- Every price is followed by "for the set" (`brand.priceNote`).
 
 ## Data model (Supabase)
 - `stores`: id, slug, name, whatsapp, currency, theme jsonb

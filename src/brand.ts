@@ -14,6 +14,8 @@ export const brand = {
   matchHint: "The pocket is cut from the trouser fabric. Touch it to see the match.",
   gridHint: "Pick a set to see the shirt with its trousers",
   imageNote: "Demo images (AI-generated)",
+  /** After every price: the price is for shirt and trousers together. */
+  priceNote: "for the set",
   tryOnHint: "Pick a set to see it on",
   tryOnPanelHint: "Same man, same pose: only the set changes.",
   /**

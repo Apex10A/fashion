@@ -90,7 +90,10 @@ export function GridFallback({ outfits, initialOpen, onOpenChange }: Props) {
                 />
               </div>
               <p className="mt-2 font-serif text-xl leading-tight italic md:text-2xl">{outfit.name}</p>
-              <p className="mt-0.5 text-sm font-semibold tabular-nums">{formatPrice(outfit.price)}</p>
+              <p className="mt-0.5 text-sm font-semibold tabular-nums">
+                {formatPrice(outfit.price)}{" "}
+                <span className="font-normal text-ink-soft">{brand.priceNote}</span>
+              </p>
             </button>
           </li>
         ))}

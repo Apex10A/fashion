@@ -1,8 +1,9 @@
 "use client";
 
-import { motion, useTransform, type MotionValue } from "motion/react";
+import { AnimatePresence, motion, useTransform, type MotionValue } from "motion/react";
 import Image from "next/image";
 import type { Outfit } from "@/data/types";
+import { TrousersImage } from "./MatchedTrousers";
 
 type Props = {
   outfit: Outfit;
@@ -102,6 +103,22 @@ export function RackItem({
         opacity,
       }}
     >
+      {/* The front set's trousers hang just behind its shirt, so a first-time
+          visitor sees a set rather than a lone shirt. Pulling out slides them clear. */}
+      <AnimatePresence>
+        {active && !open && (
+          <motion.div
+            aria-hidden
+            className="pointer-events-none absolute top-[1.5%] left-[var(--peek-left)] h-[93%] brightness-[0.93]"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.15 } }}
+            transition={{ duration: 0.3, delay: 0.1 }}
+          >
+            <TrousersImage outfit={outfit} alt="" className="h-full w-auto max-w-none select-none" />
+          </motion.div>
+        )}
+      </AnimatePresence>
       <motion.div className="relative h-full transform-3d" style={{ transform: turnTransform }}>
         <div className={face} inert={out && turned}>
           <button

@@ -62,7 +62,7 @@ export function TryOn({ outfits, initialOpen, onOpenChange }: Props) {
                   />
                   <span className="text-xs leading-tight">{item.place}</span>
                   <span className="sr-only">
-                    {item.name}, {formatPrice(item.price)}
+                    {item.name}, {formatPrice(item.price)} {brand.priceNote}
                   </span>
                 </button>
               </li>

@@ -23,16 +23,15 @@ const options: { view: View; label: string; icon: ReactNode }[] = [
 export function ViewToggle() {
   const [current, setView] = useView();
   return (
-    <div role="group" aria-label="View" className="flex rounded-full border border-ink/25 p-0.5">
+    <div role="group" aria-label="View" className="order-last flex w-full rounded-full border border-ink/25 p-0.5 md:order-none md:w-auto">
       {options.map(({ view, label, icon }) => (
         <button
           key={view}
           type="button"
           aria-pressed={view === current}
-          aria-label={`${label} view`}
           title={`${label} view`}
           onClick={() => setView(view)}
-          className="flex min-h-10 min-w-10 cursor-pointer items-center justify-center gap-1.5 rounded-full px-2 text-sm font-semibold whitespace-nowrap transition-colors hover:bg-ink/8 aria-pressed:bg-ink aria-pressed:text-wall md:px-3"
+          className="relative flex min-h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 text-sm font-semibold whitespace-nowrap transition-colors hover:bg-ink/8 aria-pressed:bg-ink aria-pressed:text-wall md:flex-none"
         >
           <svg
             viewBox="0 0 24 24"
@@ -43,7 +42,8 @@ export function ViewToggle() {
           >
             {icon}
           </svg>
-          <span className="hidden md:inline">{label}</span>
+          {label}
+          <span className="sr-only"> view</span>
         </button>
       ))}
     </div>

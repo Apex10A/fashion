@@ -41,7 +41,8 @@ html[data-view="try"] [aria-label="Outfits on the rail"] {
 /* Every distance on the rail is a share of the shirt height, so the whole rack
    scales together. */
 .rail {
-  --shirt-h: min(50svh, 98vw);
+  /* Less than half the screen on phones: the header has two rows there. */
+  --shirt-h: min(calc(50svh - 2.5rem), 98vw);
   --rod-y: 1rem;
   --gap-near: calc(var(--shirt-h) * 0.54);
   --gap-far: calc(var(--shirt-h) * 0.25);
@@ -50,6 +51,8 @@ html[data-view="try"] [aria-label="Outfits on the rail"] {
   --pull-drop: 0.75rem;
   --shirt-x: calc(var(--shirt-h) * -0.2);
   --trousers-x: calc(var(--shirt-h) * 0.288);
+  /* How far right of the front shirt's left edge its trousers peek out, as a share of the shirt's width. */
+  --peek-left: 52%;
   height: calc(var(--shirt-h) + var(--rod-y) + 1.75rem);
 }
 

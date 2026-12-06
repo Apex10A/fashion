@@ -65,7 +65,10 @@ export function DetailsPanel({ outfit, turned, onTurn, onBack, backLabel, hint =
       <p className="mt-1 text-sm text-ink-soft">
         {outfit.shirtColour} shirt, {outfit.trouserPattern} trousers
       </p>
-      <p className="mt-1 text-lg font-semibold tabular-nums">{formatPrice(outfit.price)}</p>
+      <p className="mt-1 text-lg font-semibold tabular-nums">
+        {formatPrice(outfit.price)}{" "}
+        <span className="text-sm font-normal text-ink-soft">{brand.priceNote}</span>
+      </p>
 
       <div className="mt-4 flex gap-2">
         {onTurn && (
