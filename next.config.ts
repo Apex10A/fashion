@@ -1,5 +1,8 @@
 import type { NextConfig } from "next";
 
+// Photos uploaded from /admin live in the "products" Storage bucket.
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+
 const nextConfig: NextConfig = {
   /* config options here */
   experimental: {
@@ -10,6 +13,9 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/opengraph-image": ["./public/og/**"],
     "/outfits/*/opengraph-image": ["./public/og/**"],
+  },
+  images: {
+    remotePatterns: supabaseUrl ? [new URL(`${supabaseUrl}/storage/v1/object/public/products/**`)] : [],
   },
   partialPrefetching: true,
   turbopack: {

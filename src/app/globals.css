@@ -74,3 +74,8 @@ html[data-view="grid"] [aria-label="Outfits on the rail"] {
     --trousers-x: calc(var(--shirt-h) * 0.04);
   }
 }
+
+/* Shows see-through areas of a photo in the admin, so a missed background is obvious. */
+.checker {
+  background: repeating-conic-gradient(#0000 0 25%, #0000000f 0 50%) 0 0 / 16px 16px;
+}
