@@ -60,7 +60,10 @@ Look: warm off-white wall, soft floor shadow under the rack, one dark rod, a con
 
 ## Data model (Supabase)
 - `stores`: id, slug, name, whatsapp, currency, theme jsonb
-- `outfits`: id, store_id, slug, name, price, shirt_colour, trouser_pattern, fabric, fit, made_in, shirt_sizes text[], waist_sizes text[], sort, published
+- `outfits`: id, store_id, slug, name, place, price, shirt_colour, trouser_pattern, fabric, fit, made_in, shirt_sizes text[], waist_sizes text[], patch jsonb, sort, published
+  - `place`: the name painted on the wall. `patch`: pocket position on the front photo as fractions {x, y, width, height}, used to draw the match line.
+- Schema and policies: `supabase/schema.sql`. Seed: `npm run seed:sql` writes `supabase/seed.sql` from `src/data/seed.ts`; run both in the Supabase SQL editor.
+- Image URLs point at `public/products` for now; Storage arrives with the admin upload (step 7). Link previews use JPEG copies from `scripts/og-images.py`, because the preview renderer cannot read WebP.
 - `outfit_images`: id, outfit_id, kind ('shirt_front' | 'shirt_back' | 'trousers' | 'model'), url, width, height
 - Shortlist is client-side (localStorage) in v1.
 RLS: public read of published rows. Writes via a simple admin route behind Supabase Auth.

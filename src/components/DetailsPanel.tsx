@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { useEffect, useRef } from "react";
 import { brand, formatPrice } from "@/brand";
-import type { Outfit } from "@/data/seed";
+import type { Outfit } from "@/data/types";
 
 type Props = {
   outfit: Outfit;
@@ -53,11 +53,7 @@ export function DetailsPanel({ outfit, turned, onTurn, onBack, backLabel, classN
         >
           {turned ? "Show the front" : "Turn around"}
         </button>
-        <button
-          type="button"
-          onClick={onBack}
-          className={`${buttonClass} border-ink/30 hover:border-ink`}
-        >
+        <button type="button" onClick={onBack} className={`${buttonClass} border-ink/30 hover:border-ink`}>
           {backLabel}
         </button>
       </div>
