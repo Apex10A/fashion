@@ -3,19 +3,22 @@
 import { motion } from "motion/react";
 import { useEffect, useRef } from "react";
 import { brand, formatPrice } from "@/brand";
-import type { Outfit } from "@/data/outfits";
+import type { Outfit } from "@/data/seed";
 
 type Props = {
   outfit: Outfit;
   turned: boolean;
   onTurn: () => void;
   onBack: () => void;
+  backLabel: string;
+  /** Where the panel sits; each view lays it out differently. */
+  className: string;
 };
 
 const buttonClass =
   "min-h-11 flex-1 cursor-pointer rounded-full border px-4 text-sm font-semibold whitespace-nowrap transition-colors";
 
-export function DetailsPanel({ outfit, turned, onTurn, onBack }: Props) {
+export function DetailsPanel({ outfit, turned, onTurn, onBack, backLabel, className }: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
 
   // Move focus here so keyboard and screen reader users land on the details.
@@ -24,7 +27,7 @@ export function DetailsPanel({ outfit, turned, onTurn, onBack }: Props) {
   return (
     <motion.section
       aria-labelledby="outfit-name"
-      className="px-5 pt-1 pb-4 md:mx-auto md:w-full md:max-w-lg lg:relative lg:mx-0 lg:mt-20 lg:mr-10 lg:w-85 lg:justify-self-end lg:p-0 lg:pb-6 lg:[grid-area:1/1]"
+      className={className}
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, delay: 0.1 }}
@@ -55,7 +58,7 @@ export function DetailsPanel({ outfit, turned, onTurn, onBack }: Props) {
           onClick={onBack}
           className={`${buttonClass} border-ink/30 hover:border-ink`}
         >
-          Back to rail
+          {backLabel}
         </button>
       </div>
       <p className="mt-3 text-sm text-ink-soft">{brand.matchHint}</p>

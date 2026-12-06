@@ -4,12 +4,15 @@
  */
 export const brand = {
   name: "Sade Atelier",
+  /** Which store to load from Supabase. */
+  storeSlug: "sade-atelier",
   tagline: "Plain shirts, matched to Ankara trousers",
   description:
     "Nigerian menswear sold as sets. The patch on the shirt pocket shows you which Ankara trousers go with it.",
   season: "Harmattan 26 · Six sets, cut to match",
   hint: "Push the rail · Pull one out · Find its match",
   matchHint: "The pocket is cut from the trouser fabric. Touch it to see the match.",
+  gridHint: "Pick a set to see the shirt with its trousers",
   imageNote: "Demo images (AI-generated)",
   /** International format, digits only. Placeholder until a real seller is set up. */
   whatsapp: "2340000000000",

@@ -1,3 +1,9 @@
+/**
+ * Demo data for the seed script (scripts/make-seed.ts). The app itself reads
+ * from Supabase; see getOutfits.ts.
+ */
+import { brand } from "../brand.ts";
+
 export type ProductImage = { src: string; width: number; height: number };
 
 export type Outfit = {
@@ -30,8 +36,15 @@ const shared = {
   waistSizes: ["30", "32", "34", "36", "38"],
 };
 
-// Seed data from CLAUDE.md. Moves to Supabase in build step 5.
-export const outfits: Outfit[] = [
+export const demoStore = {
+  slug: brand.storeSlug,
+  name: brand.name,
+  whatsapp: brand.whatsapp,
+  currency: brand.currency,
+};
+
+// Seed data from CLAUDE.md.
+export const seedOutfits: Outfit[] = [
   {
     ...shared,
     slug: "marina",

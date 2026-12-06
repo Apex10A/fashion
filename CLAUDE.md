@@ -47,7 +47,7 @@ If a gesture does not do something useful, cut it.
 1. v1 is a CATALOGUE with WhatsApp ordering. No cart, no payments, no inventory sync. Checkout comes only after a real seller asks.
 2. An outfit = shirt + trousers sold together as one set. Size picker (shirt size and waist) and price are shown, but "Order" goes to WhatsApp.
 3. Every outfit has: name, price (NGN), shirt colour, trouser pattern name, fabric, fit, made-in, sizes, and three images (shirt front, shirt back, trousers). Back image is optional: if missing, the flip shows a "detail side" card (fabric, fit, sizes) instead.
-4. Fallback is mandatory: a plain responsive grid shown when `prefers-reduced-motion`, on low-end devices (`navigator.deviceMemory <= 2` or `hardwareConcurrency <= 4`), or when the user taps "Grid view". The grid uses the same data and the same details panel.
+4. Fallback is mandatory: a plain responsive grid shown when `prefers-reduced-motion`, on low-end devices (`navigator.deviceMemory <= 2` and `hardwareConcurrency <= 4`; both, because many capable devices report 4 cores), or when the user taps "Grid view". The grid uses the same data and the same details panel. The switch is always visible, and a choice made with it is remembered on that device and overrides detection.
 5. Mobile first. Test at 360px width on a throttled connection.
 6. Performance: first two shirts eager, others lazy. `next/image`, WebP, max 900px wide. Total first-load images under about 600 KB.
 7. Accessibility: the rail is also keyboard-navigable (arrow keys move, Enter pulls out, Esc pushes back); focus rings; alt text per image.

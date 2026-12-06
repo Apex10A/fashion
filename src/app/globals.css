@@ -5,6 +5,7 @@
   --color-wall: var(--wall);
   --color-lettering: var(--lettering);
   --color-rod: var(--rod);
+  --color-wall-light: var(--wall-light);
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
   --font-display: var(--brand-display), "Arial Narrow", sans-serif;
@@ -20,6 +21,11 @@ body {
 :focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 4px;
+}
+
+/* Until React swaps in the grid, do not show the rail it rendered on the server. */
+html[data-view="grid"] [aria-label="Outfits on the rail"] {
+  visibility: hidden;
 }
 
 .room {

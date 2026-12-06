@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import Image from "next/image";
 import type { CSSProperties } from "react";
-import type { Outfit } from "@/data/outfits";
+import type { Outfit } from "@/data/seed";
 
 /** Hangs level with the pulled-out shirt; the same sums place the match line. */
 const TOP = "calc(var(--rod-y) - var(--shirt-h) * 0.012 + var(--pull-drop))";

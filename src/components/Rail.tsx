@@ -14,7 +14,7 @@ import {
 } from "motion/react";
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
 import { formatPrice } from "@/brand";
-import type { Outfit } from "@/data/outfits";
+import type { Outfit } from "@/data/seed";
 import { Counter } from "./Counter";
 import { DetailsPanel } from "./DetailsPanel";
 import { HintLine } from "./HintLine";
@@ -30,7 +30,7 @@ const WHEEL_STEP = 50;
 const WHEEL_PAUSE_MS = 280;
 
 /** Longest sideways drag needed for a half turn, so big shirts still turn with a short swipe. */
-const MAX_TURN_PX = 240;
+const MAX_TURN_PX = 200;
 /** Dragging a pulled-out shirt down this far, or this fast, pushes it back. */
 const PUSH_BACK_PX = 90;
 const PUSH_BACK_SPEED = 500;
@@ -327,6 +327,8 @@ export function Rail({ outfits }: { outfits: Outfit[] }) {
         {open ? (
           <DetailsPanel
             key={pulledIndex}
+            backLabel="Back to rail"
+            className="px-5 pt-1 pb-4 md:mx-auto md:w-full md:max-w-lg lg:relative lg:mx-0 lg:mt-20 lg:mr-10 lg:w-85 lg:justify-self-end lg:p-0 lg:pb-6 lg:[grid-area:1/1]"
             outfit={outfits[pulledIndex]}
             turned={turned}
             onTurn={turnAround}
