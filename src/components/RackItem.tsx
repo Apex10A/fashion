@@ -54,6 +54,9 @@ export function RackItem({
     const near = Math.min(distance, 1) * side;
     const far = Math.max(distance - 1, 0) * side;
     const depth = -90 * Math.min(distance, 1) - 70 * Math.max(distance - 1, 0);
+    // The front set's trousers peek out on its right, so shirts on that side
+    // stand further off. Grows smoothly as a shirt reaches the front.
+    const peek = Math.min(Math.max(offset, 0), 1);
 
     // The pulled shirt rises off the rod, then hangs lower and to the side.
     // The rest of the rack parts to make room.
@@ -69,7 +72,7 @@ export function RackItem({
     return [
       `translateX(-50%) translate(calc(${aside}), ${y}) ${scale}`,
       "perspective(1300px)",
-      `translate3d(calc(var(--gap-near) * ${near} + var(--gap-far) * ${far}), 0, ${depth}px)`,
+      `translate3d(calc(var(--gap-near) * ${near} + var(--gap-far) * ${far} + var(--peek-gap) * ${peek}), 0, ${depth}px)`,
       `rotateY(${-near * MAX_TURN}deg)`,
       `rotateZ(${tilt}deg)`,
     ].join(" ");

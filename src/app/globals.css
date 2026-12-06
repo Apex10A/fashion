@@ -53,6 +53,8 @@ html[data-view="try"] [aria-label="Outfits on the rail"] {
   --trousers-x: calc(var(--shirt-h) * 0.288);
   /* How far right of the front shirt's left edge its trousers peek out, as a share of the shirt's width. */
   --peek-left: 52%;
+  /* Extra room for shirts to the right of the front one, past its peeking trousers. */
+  --peek-gap: calc(var(--shirt-h) * 0.2);
   height: calc(var(--shirt-h) + var(--rod-y) + 1.75rem);
 }
 

@@ -61,7 +61,7 @@ Header: on phones the brand and the hook share the first row and the view switch
 
 ### It must read as a SET, not a shirt
 A first-time visitor must see at once that each price buys shirt and trousers together:
-- On the rail, the front set's trousers hang just behind its shirt (a peek, same file as the preload, so no extra bytes). Pulling out slides them clear.
+- On the rail, the front set's trousers hang just behind its shirt (a peek, same file as the preload, so no extra bytes). Pulling out slides them clear. Shirts to the right of the front one stand further off (`--peek-gap`) so the peek has room.
 - Every price is followed by "for the set" (`brand.priceNote`).
 
 ## Data model (Supabase)
@@ -71,7 +71,7 @@ A first-time visitor must see at once that each price buys shirt and trousers to
 - Schema and policies: `supabase/schema.sql`. Seed: `npm run seed:sql` writes `supabase/seed.sql` from `src/data/seed.ts`; run both in the Supabase SQL editor.
 - Demo image URLs point at `public/products`; uploads go to the public Storage bucket `products` as `{slug}/{kind}-{stamp}.webp`. Link previews need JPEG (the preview renderer cannot read WebP): `scripts/og-images.py` makes them in `public/og` for the demo photos, and `/admin` uploads one beside each photo as `.og.jpg`.
 - `outfit_images`: id, outfit_id, kind ('shirt_front' | 'shirt_back' | 'trousers' | 'model'), url, width, height
-- Shortlist is client-side (localStorage) in v1. The hook sits in the header beside the view switch; saved shirts hang from it and it opens the list.
+- Shortlist is client-side (localStorage) in v1. The hook sits in the header beside the view switch; saved shirts hang from it and it opens the list. People read it as a cart, so it orders like one: each saved set keeps the sizes chosen in its details panel (and reopening it brings them back), the list shows them and a total, and "Order all on WhatsApp" sends one message (`shortlistMessage` in `src/brand.ts`); sets without sizes go as "sizes to confirm".
 - The WhatsApp number comes from `stores.whatsapp` (falls back to `brand.whatsapp`). Ordering needs both sizes chosen; the message template is `orderMessage` in `src/brand.ts`.
 RLS: public read of published rows. Writes via a simple admin route behind Supabase Auth.
 

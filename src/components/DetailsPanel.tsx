@@ -31,8 +31,22 @@ export function DetailsPanel({ outfit, turned, onTurn, onBack, backLabel, hint =
   const [shirtSize, setShirtSize] = useState<string | null>(null);
   const [waist, setWaist] = useState<string | null>(null);
   const [showMissing, setShowMissing] = useState(false);
-  const { slugs, toggle } = useShortlist();
-  const saved = slugs.includes(outfit.slug);
+  const { items, toggle, setSizes } = useShortlist();
+  const savedEntry = items.find((item) => item.slug === outfit.slug);
+  const saved = savedEntry !== undefined;
+
+  // Reopening a saved set brings back the sizes chosen for it...
+  const prefilled = useRef(false);
+  useEffect(() => {
+    if (prefilled.current || !savedEntry) return;
+    prefilled.current = true;
+    if (savedEntry.shirtSize) setShirtSize(savedEntry.shirtSize);
+    if (savedEntry.waist) setWaist(savedEntry.waist);
+  }, [savedEntry]);
+  // ...and changing them updates the saved set, so "Order all" sends the latest.
+  useEffect(() => {
+    if (prefilled.current) setSizes(outfit.slug, { shirtSize, waist });
+  }, [outfit.slug, setSizes, shirtSize, waist]);
 
   // Take the buyer to the first size still to choose.
   const onMissingSize = () => {
@@ -110,7 +124,10 @@ export function DetailsPanel({ outfit, turned, onTurn, onBack, backLabel, hint =
         <button
           type="button"
           aria-pressed={saved}
-          onClick={() => toggle(outfit.slug)}
+          onClick={() => {
+            prefilled.current = true;
+            toggle(outfit.slug, { shirtSize, waist });
+          }}
           className={`${buttonClass} flex-none border-ink/30 hover:border-ink ${saved ? "bg-ink/10" : ""}`}
         >
           {saved ? "On the hook" : "Shortlist"}

@@ -57,3 +57,18 @@ export const orderMessage = ({ outfit, price, shirtSize, waist, url }: Order) =>
     `Waist: ${waist} in`,
     url,
   ].join("\n");
+
+type ShortlistLine = { outfit: string; price: number; shirtSize: string | null; waist: string | null; url: string };
+
+/** One WhatsApp message for everything on the hook. Sets saved without sizes ask the seller to confirm them. */
+export const shortlistMessage = (lines: ShortlistLine[]) =>
+  [
+    `Hello ${brand.name}, I would like to order these sets:`,
+    ...lines.flatMap(({ outfit, price, shirtSize, waist, url }, index) => [
+      `${index + 1}. ${outfit} (${formatPrice(price)}): ${
+        shirtSize && waist ? `shirt ${shirtSize}, waist ${waist} in` : "sizes to confirm"
+      }`,
+      `   ${url}`,
+    ]),
+    `Total: ${formatPrice(lines.reduce((sum, line) => sum + line.price, 0))}`,
+  ].join("\n");
