@@ -27,7 +27,7 @@ export function SeeItOn({ outfits, featured, onFeature, onOrder }: Props) {
   return (
     <section
       aria-labelledby="see-it-on"
-      className="room px-5 pt-10 pb-12 md:px-10 lg:pt-8"
+      className="room-next px-5 pt-10 pb-12 md:px-10 lg:pt-8"
     >
       <div className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_24rem] lg:grid-rows-[1fr_auto_1fr] lg:gap-x-12">
         <div className="lg:col-start-2 lg:row-start-1 lg:self-end">

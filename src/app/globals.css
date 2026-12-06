@@ -47,6 +47,21 @@ html[data-view="grid"] [aria-label="Outfits on the rail"] {
     linear-gradient(var(--wall) 78%, var(--floor) 100%);
 }
 
+/* Each section starts on the colour the one above ends on, then fades into
+   its own, so there is no hard edge between them. */
+
+/* After the rail: rises from its floor to the wall, and ends on a floor of its own under the model. */
+.room-next {
+  background:
+    radial-gradient(ellipse 55% 45% at 50% 45%, var(--wall-light), transparent),
+    linear-gradient(var(--floor), var(--wall) 12rem, var(--wall) 72%, var(--floor) 100%);
+}
+
+/* After "See it on": from its floor to the lighter shade of the ordering and size sections. */
+.after-room {
+  background: linear-gradient(var(--floor), var(--wall-light) 10rem);
+}
+
 /* Every distance on the rail is a share of the shirt height, so the whole rack
    scales together. */
 .rail {
