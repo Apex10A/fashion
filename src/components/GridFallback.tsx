@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { brand, formatPrice } from "@/brand";
-import type { Outfit } from "@/data/outfits";
+import type { Outfit } from "@/data/seed";
 import { DetailsPanel } from "./DetailsPanel";
 import { TrousersImage } from "./MatchedTrousers";
 

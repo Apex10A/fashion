@@ -1,6 +1,6 @@
 "use client";
 
-import type { Outfit } from "@/data/outfits";
+import type { Outfit } from "@/data/seed";
 import { useView } from "@/view";
 import { GridFallback } from "./GridFallback";
 import { Rail } from "./Rail";

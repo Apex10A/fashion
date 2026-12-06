@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { useEffect, useRef } from "react";
 import { brand, formatPrice } from "@/brand";
-import type { Outfit } from "@/data/outfits";
+import type { Outfit } from "@/data/seed";
 
 type Props = {
   outfit: Outfit;

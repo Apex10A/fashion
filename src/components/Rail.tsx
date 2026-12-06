@@ -14,7 +14,7 @@ import {
 } from "motion/react";
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
 import { formatPrice } from "@/brand";
-import type { Outfit } from "@/data/outfits";
+import type { Outfit } from "@/data/seed";
 import { Counter } from "./Counter";
 import { DetailsPanel } from "./DetailsPanel";
 import { HintLine } from "./HintLine";

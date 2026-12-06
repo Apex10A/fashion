@@ -4,6 +4,8 @@
  */
 export const brand = {
   name: "Sade Atelier",
+  /** Which store to load from Supabase. */
+  storeSlug: "sade-atelier",
   tagline: "Plain shirts, matched to Ankara trousers",
   description:
     "Nigerian menswear sold as sets. The patch on the shirt pocket shows you which Ankara trousers go with it.",

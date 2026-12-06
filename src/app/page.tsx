@@ -1,7 +1,7 @@
 import { brand } from "@/brand";
 import { Catalogue } from "@/components/Catalogue";
 import { ViewToggle } from "@/components/ViewToggle";
-import { outfits } from "@/data/outfits";
+import { seedOutfits as outfits } from "@/data/seed";
 
 export default function Home() {
   return (
