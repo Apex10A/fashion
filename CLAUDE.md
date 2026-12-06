@@ -28,7 +28,7 @@ Raw images live in `/assets/raw` (JPEG), up to 3 garment photos per outfit plus 
 4. If the rembg model cannot be downloaded, say so and suggest an alternative instead of faking it.
 5. Never edit files in `/assets/raw`. They are originals.
 
-The images are AI-generated demo assets. Show a small "Demo images (AI-generated)" note in the footer.
+The images are AI-generated demo assets. Show a small "Images are gotten from Gemini" note in the footer (`brand.imageNote`).
 
 ## Gestures: each one must DO something
 | Gesture (desktop / mobile) | Action | Result |

@@ -13,7 +13,7 @@ export const brand = {
   hint: "Push the rail · Pull one out · Find its match",
   matchHint: "The pocket is cut from the trouser fabric. Touch it to see the match.",
   gridHint: "Pick a set to see the shirt with its trousers",
-  imageNote: "Demo images (AI-generated)",
+  imageNote: "Images are gotten from Gemini",
   /** After every price: the price is for shirt and trousers together. */
   priceNote: "for the set",
   tryOnTitle: "See it on",
