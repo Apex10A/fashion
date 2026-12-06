@@ -55,14 +55,18 @@ If a gesture does not do something useful, cut it.
 
 ## Brand (placeholder, make it config-driven)
 Everything brand-specific lives in `src/brand.ts` (name, tagline, WhatsApp number, currency, palette, fonts, hero copy) so the same build can be re-skinned for each seller. That is how this becomes a product.
-Demo label (fictional): "Sade Atelier". Season line: "Harmattan 26 · Six sets, cut to match". Hint line: "Push the rail · Pull one out · Find its match".
+Demo label (fictional): "Sade Atelier". Season line: "Harmattan 26 · Six sets, cut to match" (hidden on phones under 640px, where the header has no room). Hint line: "Push the rail · Pull one out · Find its match".
 Look: warm off-white wall, soft floor shadow under the rack, one dark rod, a condensed bold display face for headlines, an italic serif for outfit names, a small mono or sans for UI hints. The active outfit's place name (Marina, Ikoyi...) is painted large on the wall behind the rail. Calm and editorial, not loud. The Ankara trousers are the colour; everything else stays quiet so the patterns pop. Do not use Adinkra or Kente (Ghanaian).
 
 ## Data model (Supabase)
 - `stores`: id, slug, name, whatsapp, currency, theme jsonb
-- `outfits`: id, store_id, slug, name, price, shirt_colour, trouser_pattern, fabric, fit, made_in, shirt_sizes text[], waist_sizes text[], sort, published
+- `outfits`: id, store_id, slug, name, place, price, shirt_colour, trouser_pattern, fabric, fit, made_in, shirt_sizes text[], waist_sizes text[], patch jsonb, sort, published
+  - `place`: the name painted on the wall. `patch`: pocket position on the front photo as fractions {x, y, width, height}, used to draw the match line.
+- Schema and policies: `supabase/schema.sql`. Seed: `npm run seed:sql` writes `supabase/seed.sql` from `src/data/seed.ts`; run both in the Supabase SQL editor.
+- Image URLs point at `public/products` for now; Storage arrives with the admin upload (step 7). Link previews use JPEG copies from `scripts/og-images.py`, because the preview renderer cannot read WebP.
 - `outfit_images`: id, outfit_id, kind ('shirt_front' | 'shirt_back' | 'trousers' | 'model'), url, width, height
-- Shortlist is client-side (localStorage) in v1.
+- Shortlist is client-side (localStorage) in v1. The hook sits in the header beside the view switch; saved shirts hang from it and it opens the list.
+- The WhatsApp number comes from `stores.whatsapp` (falls back to `brand.whatsapp`). Ordering needs both sizes chosen; the message template is `orderMessage` in `src/brand.ts`.
 RLS: public read of published rows. Writes via a simple admin route behind Supabase Auth.
 
 ### Seed data (6 demo outfits, placeholder names and prices)

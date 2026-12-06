@@ -3,13 +3,21 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { brand, formatPrice } from "@/brand";
-import type { Outfit } from "@/data/seed";
+import type { Outfit } from "@/data/types";
 import { DetailsPanel } from "./DetailsPanel";
 import { TrousersImage } from "./MatchedTrousers";
 
 /** The same outfits and details as the rail, without 3D or motion. */
-export function GridFallback({ outfits }: { outfits: Outfit[] }) {
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
+type Props = {
+  outfits: Outfit[];
+  /** Outfit to show open on arrival, or null for the grid. */
+  initialOpen: number | null;
+  onOpenChange: (index: number | null) => void;
+};
+
+export function GridFallback({ outfits, initialOpen, onOpenChange }: Props) {
+  const [openIndex, setOpenIndex] = useState(initialOpen);
+  useEffect(() => onOpenChange(openIndex), [onOpenChange, openIndex]);
   const [turned, setTurned] = useState(false);
   const lastOpened = useRef<number | null>(null);
   const list = useRef<HTMLUListElement>(null);

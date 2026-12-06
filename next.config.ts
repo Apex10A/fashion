@@ -6,6 +6,11 @@ const nextConfig: NextConfig = {
     agentFeedback: true,
   },
   cacheComponents: true,
+  // Link previews read these JPEGs from disk (src/lib/og.tsx).
+  outputFileTracingIncludes: {
+    "/opengraph-image": ["./public/og/**"],
+    "/outfits/*/opengraph-image": ["./public/og/**"],
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {

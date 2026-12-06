@@ -14,7 +14,7 @@ import {
 } from "motion/react";
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
 import { formatPrice } from "@/brand";
-import type { Outfit } from "@/data/seed";
+import type { Outfit } from "@/data/types";
 import { Counter } from "./Counter";
 import { DetailsPanel } from "./DetailsPanel";
 import { HintLine } from "./HintLine";
@@ -47,16 +47,23 @@ type Drag = {
   from: number;
 };
 
-export function Rail({ outfits }: { outfits: Outfit[] }) {
+type Props = {
+  outfits: Outfit[];
+  /** Outfit to show pulled out on arrival, or null for the plain rail. */
+  initialOpen: number | null;
+  onOpenChange: (index: number | null) => void;
+};
+
+export function Rail({ outfits, initialOpen, onOpenChange }: Props) {
   const last = outfits.length - 1;
   const reducedMotion = useReducedMotion();
   const stage = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | null>(null);
   const suppressClick = useRef(false);
-  const target = useRef(0);
+  const target = useRef(initialOpen ?? 0);
 
-  const [active, setActive] = useState(0);
-  const position = useMotionValue(0);
+  const [active, setActive] = useState(initialOpen ?? 0);
+  const position = useMotionValue(initialOpen ?? 0);
   const velocity = useVelocity(position);
   const push = useTransform(velocity, [-6, 0, 6], [-2, 0, 2]);
   const swing = useSpring(push, { stiffness: 140, damping: 9 });
@@ -73,7 +80,7 @@ export function Rail({ outfits }: { outfits: Outfit[] }) {
     settleTurn,
     turnAround,
     cancelDrop,
-  } = usePulledOutfit();
+  } = usePulledOutfit(initialOpen);
   const [matchHovered, setMatchHovered] = useState(false);
   const [matchPinned, setMatchPinned] = useState(false);
   const matched = open && !turned && (matchHovered || matchPinned);
@@ -108,6 +115,8 @@ export function Rail({ outfits }: { outfits: Outfit[] }) {
     },
     [goTo, pullOut],
   );
+
+  useEffect(() => onOpenChange(open ? pulledIndex : null), [onOpenChange, open, pulledIndex]);
 
   // Opening moves focus to the details, so closing hands it back to the shirt.
   const wasOpen = useRef(false);

@@ -6,16 +6,19 @@ import { useCallback, useState } from "react";
 const PULL = { type: "spring", stiffness: 190, damping: 25 } as const;
 const TURN = { type: "spring", stiffness: 90, damping: 16 } as const;
 
-/** State of the outfit that is off the rail: pulled out, turned, pushed back. */
-export function usePulledOutfit() {
+/**
+ * State of the outfit that is off the rail: pulled out, turned, pushed back.
+ * Starts with `initialOpen` already out, for an outfit's own page.
+ */
+export function usePulledOutfit(initialOpen: number | null) {
   const reducedMotion = useReducedMotion();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(initialOpen !== null);
   /** The outfit last pulled out. Kept while it travels back to its slot. */
-  const [pulledIndex, setPulledIndex] = useState(0);
+  const [pulledIndex, setPulledIndex] = useState(initialOpen ?? 0);
   const [turned, setTurned] = useState(false);
 
   /** 0 on the rail, 1 pulled out. */
-  const pull = useMotionValue(0);
+  const pull = useMotionValue(initialOpen === null ? 0 : 1);
   /** Degrees the shirt is turned; any multiple of 360 shows the front. */
   const turn = useMotionValue(0);
   /** Pixels the shirt is dragged down. */
@@ -67,5 +70,17 @@ export function usePulledOutfit() {
 
   const cancelDrop = useCallback(() => move(drop, 0), [drop, move]);
 
-  return { open, pulledIndex, turned, pull, turn, drop, pullOut, pushBack, settleTurn, turnAround, cancelDrop };
+  return {
+    open,
+    pulledIndex,
+    turned,
+    pull,
+    turn,
+    drop,
+    pullOut,
+    pushBack,
+    settleTurn,
+    turnAround,
+    cancelDrop,
+  };
 }

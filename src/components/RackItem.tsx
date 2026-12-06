@@ -2,7 +2,7 @@
 
 import { motion, useTransform, type MotionValue } from "motion/react";
 import Image from "next/image";
-import type { Outfit } from "@/data/seed";
+import type { Outfit } from "@/data/types";
 
 type Props = {
   outfit: Outfit;

@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import Image from "next/image";
 import type { CSSProperties } from "react";
-import type { Outfit } from "@/data/seed";
+import type { Outfit } from "@/data/types";
 
 /** Hangs level with the pulled-out shirt; the same sums place the match line. */
 const TOP = "calc(var(--rod-y) - var(--shirt-h) * 0.012 + var(--pull-drop))";
@@ -76,7 +76,15 @@ export function MatchedTrousers({ outfit, matched }: { outfit: Outfit; matched: 
 }
 
 /** Shared with the preload in Rail, so both ask for the same file. */
-export function TrousersImage({ outfit, alt, className }: { outfit: Outfit; alt: string; className?: string }) {
+export function TrousersImage({
+  outfit,
+  alt,
+  className,
+}: {
+  outfit: Outfit;
+  alt: string;
+  className?: string;
+}) {
   const { src, width, height } = outfit.trousers;
   return (
     <Image

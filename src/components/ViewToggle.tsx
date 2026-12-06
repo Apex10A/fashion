@@ -9,7 +9,7 @@ export function ViewToggle() {
     <button
       type="button"
       onClick={() => setView(next)}
-      className="min-h-11 cursor-pointer rounded-full border border-ink/25 px-4 text-sm font-semibold transition-colors hover:border-ink"
+      className="min-h-11 cursor-pointer rounded-full whitespace-nowrap border border-ink/25 px-4 text-sm font-semibold transition-colors hover:border-ink"
     >
       {next === "grid" ? "Grid view" : "Rail view"}
     </button>

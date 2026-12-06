@@ -2,7 +2,7 @@
 -- Run after schema.sql: SQL Editor -> New query -> paste -> Run.
 
 insert into public.stores (slug, name, whatsapp, currency)
-values ('sade-atelier', 'Sade Atelier', '2340000000000', 'NGN')
+values ('sade-atelier', 'Sade Atelier', '2348160862773', 'NGN')
 on conflict (slug) do update set name = excluded.name, whatsapp = excluded.whatsapp, currency = excluded.currency;
 
 with outfit as (
