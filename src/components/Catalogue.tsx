@@ -5,6 +5,7 @@ import type { Outfit } from "@/data/types";
 import { useView } from "@/view";
 import { GridFallback } from "./GridFallback";
 import { Rail } from "./Rail";
+import { TryOn } from "./TryOn";
 
 export function Catalogue({ outfits, openSlug }: { outfits: Outfit[]; openSlug?: string }) {
   const [view] = useView();
@@ -26,6 +27,6 @@ export function Catalogue({ outfits, openSlug }: { outfits: Outfit[]; openSlug?:
 
   // The pre-paint script may have picked the grid before React caught up;
   // CSS keeps the server-rendered rail hidden until it does.
-  const View = view === "grid" ? GridFallback : Rail;
+  const View = { rail: Rail, grid: GridFallback, try: TryOn }[view];
   return <View outfits={outfits} initialOpen={openIndex} onOpenChange={onOpenChange} />;
 }

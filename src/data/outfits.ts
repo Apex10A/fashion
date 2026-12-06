@@ -47,6 +47,7 @@ function toOutfit(row: z.infer<typeof outfitRow>): Outfit | null {
     return null;
   }
   const back = find("shirt_back");
+  const model = find("model");
   return {
     slug: row.slug,
     name: row.name,
@@ -63,6 +64,7 @@ function toOutfit(row: z.infer<typeof outfitRow>): Outfit | null {
     shirtFront: toImage(front),
     shirtBack: back && toImage(back),
     trousers: toImage(trousers),
+    model: model && toImage(model),
   };
 }
 

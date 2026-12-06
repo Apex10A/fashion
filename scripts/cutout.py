@@ -1,9 +1,13 @@
 """Cut the garments in assets/raw out of their backgrounds.
 
 Setup:  pip install "rembg[cpu]" pillow
-Usage:  python scripts/cutout.py [--model NAME] [--out DIR] [--only 01-shirt]
+Usage:  python scripts/cutout.py [--model NAME] [--out DIR] [--only 01-shirt | --only model]
 
 Writes transparent WebP files to public/products. Never writes to assets/raw.
+
+Model photos (NN-model.jpg, for "Try it on") are the same man in the same pose,
+swapped in place, so they keep their full frame instead of being trimmed: then
+they line up with each other and with any same-size photo uploaded in /admin.
 """
 import argparse
 import sys
@@ -52,9 +56,11 @@ def cut_out(image: Image.Image, session, name: str) -> Image.Image:
     colour = estimate_foreground_ml(np.asarray(rgb) / 255.0, alpha / 255.0)
     colour = np.clip(colour, 0, 1) ** GAMMA.get(name, 1)
     colour = (colour * 255).round().astype(np.uint8)
-    result = Image.fromarray(np.dstack([colour, alpha]))
+    return Image.fromarray(np.dstack([colour, alpha]))
 
-    left, top, right, bottom = result.getchannel("A").getbbox()
+
+def trim(result: Image.Image, box: tuple[int, int, int, int]) -> Image.Image:
+    left, top, right, bottom = box
     result = result.crop((
         max(left - PADDING, 0),
         max(top - PADDING, 0),
@@ -71,10 +77,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", default="birefnet-general-lite")
     parser.add_argument("--out", type=Path, default=ROOT / "public" / "products")
-    parser.add_argument("--only", default="", help="only files starting with this")
+    parser.add_argument("--only", default="", help="only files whose name contains this")
     args = parser.parse_args()
 
-    sources = sorted(RAW.glob(f"{args.only}*.jpg"))
+    sources = sorted(RAW.glob(f"*{args.only}*.jpg"))
     if not sources:
         sys.exit(f"No matching .jpg files in {RAW}")
     if args.out.resolve().is_relative_to(RAW):
@@ -89,14 +95,27 @@ def main() -> None:
         )
 
     args.out.mkdir(parents=True, exist_ok=True)
-    for source in sources:
-        with Image.open(source) as image:
-            result = cut_out(image, session, source.stem)
-        target = args.out / f"{source.stem}.webp"
+
+    def save(stem: str, result: Image.Image) -> None:
+        target = args.out / f"{stem}.webp"
         result.save(target, "WEBP", quality=82, alpha_quality=95, method=6)
         print(f"{target.name}: {result.width}x{result.height}, "
               f"{target.stat().st_size / 1024:.0f} KB", flush=True)
 
+    sizes = set()
+    for source in sources:
+        with Image.open(source) as image:
+            result = cut_out(image, session, source.stem)
+        if source.stem.endswith("-model"):
+            sizes.add(result.size)
+            if result.width > MAX_WIDTH:
+                height = round(result.height * MAX_WIDTH / result.width)
+                result = result.resize((MAX_WIDTH, height), Image.Resampling.LANCZOS)
+            save(source.stem, result)
+        else:
+            save(source.stem, trim(result, result.getchannel("A").getbbox()))
+    if len(sizes) > 1:
+        print(f"Warning: model photos differ in size {sizes}, so they will not line up.")
 
 if __name__ == "__main__":
     main()

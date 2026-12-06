@@ -22,7 +22,8 @@ select outfit.id, image.kind, image.url, image.width, image.height
 from outfit, (values
     ('shirt_front', '/products/01-shirt-front.webp', 679, 896),
     ('shirt_back', '/products/01-shirt-back.webp', 679, 901),
-    ('trousers', '/products/01-trousers.webp', 479, 952)
+    ('trousers', '/products/01-trousers.webp', 479, 952),
+    ('model', '/products/01-model.webp', 864, 1152)
   ) as image (kind, url, width, height)
 on conflict (outfit_id, kind) do update set url = excluded.url, width = excluded.width, height = excluded.height;
 
@@ -43,7 +44,8 @@ select outfit.id, image.kind, image.url, image.width, image.height
 from outfit, (values
     ('shirt_front', '/products/02-shirt-front.webp', 659, 924),
     ('shirt_back', '/products/02-shirt-back.webp', 700, 939),
-    ('trousers', '/products/02-trousers.webp', 486, 985)
+    ('trousers', '/products/02-trousers.webp', 486, 985),
+    ('model', '/products/02-model.webp', 864, 1152)
   ) as image (kind, url, width, height)
 on conflict (outfit_id, kind) do update set url = excluded.url, width = excluded.width, height = excluded.height;
 
@@ -64,7 +66,8 @@ select outfit.id, image.kind, image.url, image.width, image.height
 from outfit, (values
     ('shirt_front', '/products/03-shirt-front.webp', 685, 941),
     ('shirt_back', '/products/03-shirt-back.webp', 712, 1000),
-    ('trousers', '/products/03-trousers.webp', 493, 1012)
+    ('trousers', '/products/03-trousers.webp', 493, 1012),
+    ('model', '/products/03-model.webp', 864, 1152)
   ) as image (kind, url, width, height)
 on conflict (outfit_id, kind) do update set url = excluded.url, width = excluded.width, height = excluded.height;
 
@@ -85,7 +88,8 @@ select outfit.id, image.kind, image.url, image.width, image.height
 from outfit, (values
     ('shirt_front', '/products/04-shirt-front.webp', 637, 919),
     ('shirt_back', '/products/04-shirt-back.webp', 708, 939),
-    ('trousers', '/products/04-trousers.webp', 478, 979)
+    ('trousers', '/products/04-trousers.webp', 478, 979),
+    ('model', '/products/04-model.webp', 864, 1152)
   ) as image (kind, url, width, height)
 on conflict (outfit_id, kind) do update set url = excluded.url, width = excluded.width, height = excluded.height;
 
@@ -106,7 +110,8 @@ select outfit.id, image.kind, image.url, image.width, image.height
 from outfit, (values
     ('shirt_front', '/products/05-shirt-front.webp', 664, 936),
     ('shirt_back', '/products/05-shirt-back.webp', 668, 946),
-    ('trousers', '/products/05-trousers.webp', 452, 983)
+    ('trousers', '/products/05-trousers.webp', 452, 983),
+    ('model', '/products/05-model.webp', 864, 1152)
   ) as image (kind, url, width, height)
 on conflict (outfit_id, kind) do update set url = excluded.url, width = excluded.width, height = excluded.height;
 
@@ -127,6 +132,7 @@ select outfit.id, image.kind, image.url, image.width, image.height
 from outfit, (values
     ('shirt_front', '/products/06-shirt-front.webp', 666, 909),
     ('shirt_back', '/products/06-shirt-back.webp', 662, 912),
-    ('trousers', '/products/06-trousers.webp', 498, 979)
+    ('trousers', '/products/06-trousers.webp', 498, 979),
+    ('model', '/products/06-model.webp', 864, 1152)
   ) as image (kind, url, width, height)
 on conflict (outfit_id, kind) do update set url = excluded.url, width = excluded.width, height = excluded.height;

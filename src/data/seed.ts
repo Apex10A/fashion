@@ -34,6 +34,7 @@ export const seedOutfits: Outfit[] = [
     shirtFront: { src: "/products/01-shirt-front.webp", width: 679, height: 896 },
     shirtBack: { src: "/products/01-shirt-back.webp", width: 679, height: 901 },
     trousers: { src: "/products/01-trousers.webp", width: 479, height: 952 },
+    model: { src: "/products/01-model.webp", width: 864, height: 1152 },
     patch: { x: 0.576, y: 0.404, width: 0.163, height: 0.143 },
   },
   {
@@ -47,6 +48,7 @@ export const seedOutfits: Outfit[] = [
     shirtFront: { src: "/products/02-shirt-front.webp", width: 659, height: 924 },
     shirtBack: { src: "/products/02-shirt-back.webp", width: 700, height: 939 },
     trousers: { src: "/products/02-trousers.webp", width: 486, height: 985 },
+    model: { src: "/products/02-model.webp", width: 864, height: 1152 },
     patch: { x: 0.566, y: 0.392, width: 0.187, height: 0.144 },
   },
   {
@@ -60,6 +62,7 @@ export const seedOutfits: Outfit[] = [
     shirtFront: { src: "/products/03-shirt-front.webp", width: 685, height: 941 },
     shirtBack: { src: "/products/03-shirt-back.webp", width: 712, height: 1000 },
     trousers: { src: "/products/03-trousers.webp", width: 493, height: 1012 },
+    model: { src: "/products/03-model.webp", width: 864, height: 1152 },
     patch: { x: 0.569, y: 0.406, width: 0.172, height: 0.139 },
   },
   {
@@ -73,6 +76,7 @@ export const seedOutfits: Outfit[] = [
     shirtFront: { src: "/products/04-shirt-front.webp", width: 637, height: 919 },
     shirtBack: { src: "/products/04-shirt-back.webp", width: 708, height: 939 },
     trousers: { src: "/products/04-trousers.webp", width: 478, height: 979 },
+    model: { src: "/products/04-model.webp", width: 864, height: 1152 },
     patch: { x: 0.568, y: 0.4, width: 0.185, height: 0.149 },
   },
   {
@@ -86,6 +90,7 @@ export const seedOutfits: Outfit[] = [
     shirtFront: { src: "/products/05-shirt-front.webp", width: 664, height: 936 },
     shirtBack: { src: "/products/05-shirt-back.webp", width: 668, height: 946 },
     trousers: { src: "/products/05-trousers.webp", width: 452, height: 983 },
+    model: { src: "/products/05-model.webp", width: 864, height: 1152 },
     patch: { x: 0.566, y: 0.404, width: 0.183, height: 0.15 },
   },
   {
@@ -99,6 +104,7 @@ export const seedOutfits: Outfit[] = [
     shirtFront: { src: "/products/06-shirt-front.webp", width: 666, height: 909 },
     shirtBack: { src: "/products/06-shirt-back.webp", width: 662, height: 912 },
     trousers: { src: "/products/06-trousers.webp", width: 498, height: 979 },
+    model: { src: "/products/06-model.webp", width: 864, height: 1152 },
     patch: { x: 0.563, y: 0.403, width: 0.183, height: 0.152 },
   },
 ];

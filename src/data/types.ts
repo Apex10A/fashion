@@ -17,6 +17,8 @@ export type Outfit = {
   /** Without one, turning the shirt around shows a details card. */
   shirtBack?: ProductImage;
   trousers: ProductImage;
+  /** The store's model wearing this set, framed exactly like brand.model (Try it on). */
+  model?: ProductImage;
   /** Pocket patch position on the front photo, as fractions of its size. */
   patch: { x: number; y: number; width: number; height: number };
 };

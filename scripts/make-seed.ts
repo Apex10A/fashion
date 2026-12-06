@@ -18,6 +18,7 @@ const outfits = seedOutfits.map((outfit, index) => {
     ["shirt_front", outfit.shirtFront],
     ["shirt_back", outfit.shirtBack],
     ["trousers", outfit.trousers],
+    ["model", outfit.model],
   ] as const;
   const imageRows = images
     .filter(([, image]) => image)

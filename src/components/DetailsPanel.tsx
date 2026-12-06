@@ -10,9 +10,12 @@ import { OrderButton } from "./OrderButton";
 type Props = {
   outfit: Outfit;
   turned: boolean;
-  onTurn: () => void;
+  /** Left out where there is nothing to turn (Try it on). */
+  onTurn?: () => void;
   onBack: () => void;
   backLabel: string;
+  /** Line under the buttons; defaults to the pocket-match hint. */
+  hint?: string;
   /** Where the panel sits; each view lays it out differently. */
   className: string;
 };
@@ -20,7 +23,7 @@ type Props = {
 const buttonClass =
   "min-h-11 flex-1 cursor-pointer rounded-full border px-4 text-sm font-semibold whitespace-nowrap transition-colors";
 
-export function DetailsPanel({ outfit, turned, onTurn, onBack, backLabel, className }: Props) {
+export function DetailsPanel({ outfit, turned, onTurn, onBack, backLabel, hint = brand.matchHint, className }: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
   // Unique, because Next keeps the previous page hidden in the DOM after a link.
   const headingId = useId();
@@ -65,18 +68,20 @@ export function DetailsPanel({ outfit, turned, onTurn, onBack, backLabel, classN
       <p className="mt-1 text-lg font-semibold tabular-nums">{formatPrice(outfit.price)}</p>
 
       <div className="mt-4 flex gap-2">
-        <button
-          type="button"
-          onClick={onTurn}
-          className={`${buttonClass} border-ink bg-ink text-wall hover:bg-ink/85`}
-        >
-          {turned ? "Show the front" : "Turn around"}
-        </button>
+        {onTurn && (
+          <button
+            type="button"
+            onClick={onTurn}
+            className={`${buttonClass} border-ink bg-ink text-wall hover:bg-ink/85`}
+          >
+            {turned ? "Show the front" : "Turn around"}
+          </button>
+        )}
         <button type="button" onClick={onBack} className={`${buttonClass} border-ink/30 hover:border-ink`}>
           {backLabel}
         </button>
       </div>
-      <p className="mt-3 text-sm text-ink-soft">{brand.matchHint}</p>
+      <p className="mt-3 text-sm text-ink-soft">{hint}</p>
 
       <div className="mt-5 grid gap-4">
         <SizePicker
