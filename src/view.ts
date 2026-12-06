@@ -2,9 +2,9 @@
 
 import { useCallback, useSyncExternalStore } from "react";
 
-export type View = "rail" | "grid" | "try";
+export type View = "rail" | "grid";
 
-export const views: readonly View[] = ["rail", "grid", "try"];
+export const views: readonly View[] = ["rail", "grid"];
 
 const STORAGE_KEY = "view";
 const CHANGE_EVENT = "viewchange";

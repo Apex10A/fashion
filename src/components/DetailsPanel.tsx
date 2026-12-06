@@ -6,6 +6,7 @@ import { brand, formatPrice } from "@/brand";
 import type { Outfit } from "@/data/types";
 import { useShortlist } from "@/shortlist";
 import { OrderButton } from "./OrderButton";
+import { SizeGuideButton } from "./SizeGuideButton";
 
 type Props = {
   outfit: Outfit;
@@ -117,6 +118,9 @@ export function DetailsPanel({ outfit, turned, onTurn, onBack, backLabel, hint =
           onChange={setWaist}
           missing={showMissing && waist === null}
         />
+      </div>
+      <div className="mt-1">
+        <SizeGuideButton />
       </div>
 
       <div className="mt-5 flex gap-2">

@@ -16,8 +16,48 @@ export const brand = {
   imageNote: "Demo images (AI-generated)",
   /** After every price: the price is for shirt and trousers together. */
   priceNote: "for the set",
-  tryOnHint: "Pick a set to see it on",
-  tryOnPanelHint: "Same man, same pose: only the set changes.",
+  tryOnTitle: "See it on",
+  tryOnHint: "He wears the set at the front of the rail. Pick another to change him.",
+  /** Where the seller is, for the footer. */
+  city: "Lagos, Nigeria",
+  /** Instagram handle without the @, or null to leave it out. */
+  instagram: null as string | null,
+  /**
+   * How ordering works, shown near the end of the page. DEMO TERMS: each
+   * seller replaces these with their own payment, delivery and returns.
+   */
+  ordering: {
+    title: "How ordering works",
+    steps: [
+      { title: "Pick a set", text: "Shirt and trousers come together, cut from matching fabric." },
+      { title: "Choose your sizes", text: "Shirt size and waist. The size guide below helps." },
+      { title: "Confirm on WhatsApp", text: "We reply with the total and delivery date, then you pay." },
+    ],
+    terms: [
+      { title: "Payment", text: "Bank transfer, or pay on delivery within Lagos." },
+      {
+        title: "Delivery",
+        text: "Lagos in 1 to 2 working days. Other states in 3 to 5 working days. The fee is confirmed on WhatsApp.",
+      },
+      {
+        title: "Fit and exchanges",
+        text: "Free trouser hemming within 7 days of delivery. Exchange for another size within 7 days, unworn and with tags.",
+      },
+    ],
+    demoNote: "Demo terms for a fictional store.",
+  },
+  /** Body measurements in inches. DEMO SIZES: each seller replaces these with their own. */
+  sizeGuide: {
+    title: "Size guide",
+    intro: "Measure your body, not a shirt you own. The fit is relaxed, so if you are between sizes, take the smaller one.",
+    shirts: [
+      { size: "S", chest: "36–38", neck: "14.5–15" },
+      { size: "M", chest: "38–40", neck: "15–15.5" },
+      { size: "L", chest: "41–43", neck: "16–16.5" },
+      { size: "XL", chest: "44–46", neck: "17–17.5" },
+    ],
+    waistNote: "Waist sizes are in inches, measured around where you wear your trousers.",
+  },
   /**
    * Try it on: the store's model before he puts a set on. Every set's model
    * photo must share this framing (same size, same crop) so they swap in place.

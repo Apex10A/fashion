@@ -15,7 +15,7 @@ Take the MECHANICS and the calm editorial feel. Do NOT copy its brand, name, lay
 Next.js (App Router), TypeScript strict, Tailwind, Framer Motion (`motion`), Supabase (Postgres + Storage), Zod, Vercel. No WebGL in v1. Use CSS 3D transforms (`perspective`, `translateZ`, `rotateY`). Add shaders later only if it clearly earns it.
 
 ## Assets (already generated, AI-made demo images)
-Raw images live in `/assets/raw` (JPEG), up to 3 garment photos per outfit plus the model photos for Try it on (see that section), named:
+Raw images live in `/assets/raw` (JPEG), up to 3 garment photos per outfit plus the model photos for "See it on" (see that section), named:
 - `01-trousers.jpg` (Ankara trousers on a clip hanger, front)
 - `01-shirt-front.jpg` (plain shirt on a hanger, Ankara patch on the chest pocket)
 - `01-shirt-back.jpg` (same shirt, back; optional, see Product rule 3)
@@ -57,7 +57,15 @@ If a gesture does not do something useful, cut it.
 Everything brand-specific lives in `src/brand.ts` (name, tagline, WhatsApp number, currency, palette, fonts, hero copy) so the same build can be re-skinned for each seller. That is how this becomes a product.
 Demo label (fictional): "Sade Atelier". Season line: "Harmattan 26 · Six sets, cut to match" (hidden on phones under 640px, where the header has no room). Hint line: "Push the rail · Pull one out · Find its match".
 Look: warm off-white wall, soft floor shadow under the rack, one dark rod, a condensed bold display face for headlines, an italic serif for outfit names, a small mono or sans for UI hints. The active outfit's place name (Marina, Ikoyi...) is painted large on the wall behind the rail. Calm and editorial, not loud. The Ankara trousers are the colour; everything else stays quiet so the patterns pop. Do not use Adinkra or Kente (Ghanaian).
-Header: on phones the brand and the hook share the first row and the view switch (Rail · Grid · Try on, with words) has the second; on wider screens all sit on one row.
+Header: on phones the brand and the hook share the first row and the view switch (Rail · Grid, with words) has the second; on wider screens all sit on one row. The header has a fixed height (`--header-h`) so the rail's room slides up under it: header plus rail are exactly one screen.
+
+### The page, top to bottom
+1. Rail (or grid): the first screen.
+2. "See it on": the model, large and grounded, wearing the set at the front of the rail (see below).
+3. How ordering works (three steps, then payment, delivery, fit and exchanges) and the size guide, side by side on wide screens. All copy lives in `brand.ordering` and `brand.sizeGuide`; the demo store's terms and sizes are DEMO values a seller replaces.
+4. Footer: city, WhatsApp, Instagram (when set), the AI-images note.
+The size pickers have a "Size guide" link that opens the same table in a dialog, so the buyer keeps their place. Esc there closes only the dialog.
+No reviews (never invent them), no newsletter, no about-us story: each would make the page longer without answering a buyer's question.
 
 ### It must read as a SET, not a shirt
 A first-time visitor must see at once that each price buys shirt and trousers together:
@@ -93,7 +101,7 @@ RLS: public read of published rows. Writes via a simple admin route behind Supab
 Fabric: cotton shirt, Ankara wax-print cotton trousers. Fit: relaxed straight. Made in: Nigeria (demo).
 
 ## Components
-`Rail` (rod + positioned shirts), `RackItem` (hanger, two faces, pull and flip states), `MatchedTrousers` (appears beside the pulled-out shirt, with the pocket link), `DetailsPanel`, `HookBar` (shortlist), `Counter` (01 / 06), `HintLine`, `GridFallback`, `TryOn`, `ViewToggle`, `OrderButton`.
+`Rail` (rod + positioned shirts), `RackItem` (hanger, two faces, pull and flip states), `MatchedTrousers` (appears beside the pulled-out shirt, with the pocket link), `DetailsPanel`, `HookBar` (shortlist), `Counter` (01 / 06), `HintLine`, `GridFallback`, `SeeItOn`, `StoreInfo` (ordering + size guide), `SizeTable`, `SizeGuideButton`, `ViewToggle`, `OrderButton`.
 
 ## Motion rules
 - Spring physics, not linear tweens. Slight swing (rotateZ 1 to 2 degrees) when a shirt is pushed. Shirts further from the centre are smaller, dimmer and angled.
@@ -101,11 +109,10 @@ Fabric: cotton shirt, Ankara wax-print cotton trousers. Fit: relaxed straight. M
 - Nothing animates for longer than about 600 ms except the flip.
 - Respect `prefers-reduced-motion`: swap to fades.
 
-## "Try it on" view (built after step 8)
-A third view beside Rail and Grid: one man stands in the middle of the room and crossfades into a set when you pick it from a strip of the six. Whole sets only, no mix and match (we sell sets). The same details panel and WhatsApp order sit beside him ("Take it off" returns to the base outfit; Esc too). No turn around: there is no back photo of the model.
+## "See it on" section (built after step 8)
+A section below the rail, not a view: everyone who scrolls meets it. One man, large (about 88% of the screen tall on desktop) with a soft floor shadow and a tight contact shadow under the shoes, wears the set at the front of the rail; a strip of the six changes him and moves the rail too (both ways; the rail reports where it is heading, not each shirt it passes). Grid view: he wears the set last opened. Beside him: name, price for the set, Shortlist, and "Choose sizes and order", which scrolls up and pulls that set out (sizes are chosen in one place only). Whole sets only, no mix and match. No side or back views: 14 more photos that AI drifts on, and three model photos per set would be too much to ask of sellers. It started as a third view; moved to a section because few would press a third switch button.
 - Photos: `assets/raw/00-model.jpg` (base, plain white tee) and `NN-model.jpg` per set, all the same size, man, pose and framing. AI-generated with Gemini from the base photo. `scripts/cutout.py` keeps model photos full-frame (no trim) so they swap in place and a same-size upload from /admin lines up too.
-- Data: the base lives in `brand.model` (it belongs to the store); each set's photo is an `outfit_images` row with kind `model`, optional in /admin. A set without one shows its shirt beside its trousers instead.
-- The view switch is three buttons (Rail, Grid, Try on); the choice is remembered like before. Detection still only picks rail or grid.
+- Data: each set's photo is an `outfit_images` row with kind `model`, optional in /admin. A set without one shows its shirt beside its trousers instead. The base photo (`brand.model`, white tee) is kept for a future "before" state but not shown now.
 
 ## Build order
 0. Cut-out script and contact sheet (see Assets). Show me the contact sheet before continuing.

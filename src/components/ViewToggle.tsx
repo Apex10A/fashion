@@ -12,14 +12,9 @@ const options: { view: View; label: string; icon: ReactNode }[] = [
     ),
   },
   { view: "grid", label: "Grid", icon: <path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" /> },
-  {
-    view: "try",
-    label: "Try on",
-    icon: <path d="M12 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM8 21v-7l-2-1 1-4h10l1 4-2 1v7M12 14v7" />,
-  },
 ];
 
-/** Rail, grid or Try it on. Always visible; the choice is remembered on this device. */
+/** Rail or grid. Always visible; the choice is remembered on this device. */
 export function ViewToggle() {
   const [current, setView] = useView();
   return (

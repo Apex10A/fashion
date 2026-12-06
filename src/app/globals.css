@@ -26,10 +26,19 @@ body {
   }
 }
 
-/* Until React swaps in the chosen view, do not show the rail it rendered on the server. */
-html[data-view="grid"] [aria-label="Outfits on the rail"],
-html[data-view="try"] [aria-label="Outfits on the rail"] {
+/* Until React swaps in the grid, do not show the rail it rendered on the server. */
+html[data-view="grid"] [aria-label="Outfits on the rail"] {
   visibility: hidden;
+}
+
+:root {
+  /* Phones: brand and hook, then the view switch. Wider: one row. */
+  --header-h: 7.25rem;
+}
+@media (min-width: 768px) {
+  :root {
+    --header-h: 4.75rem;
+  }
 }
 
 .room {

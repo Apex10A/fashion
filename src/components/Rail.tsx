@@ -52,9 +52,17 @@ type Props = {
   /** Outfit to show pulled out on arrival, or null for the plain rail. */
   initialOpen: number | null;
   onOpenChange: (index: number | null) => void;
+  /** The set at the front, shared with "See it on" below; changing it there moves the rail. */
+  featured: number;
+  onFeature: (index: number) => void;
+  /** Pull this set out (from "Choose sizes and order" below). */
+  request: OpenRequest | null;
 };
 
-export function Rail({ outfits, initialOpen, onOpenChange }: Props) {
+/** A request to open a set; `seq` makes asking twice for the same set count. */
+export type OpenRequest = { index: number; seq: number };
+
+export function Rail({ outfits, initialOpen, onOpenChange, featured, onFeature, request }: Props) {
   const last = outfits.length - 1;
   const reducedMotion = useReducedMotion();
   const stage = useRef<HTMLDivElement>(null);
@@ -97,13 +105,15 @@ export function Rail({ outfits, initialOpen, onOpenChange }: Props) {
       else animate(position, next, SETTLE);
       // jump() may not emit a change event, so keep the caption in step here.
       if (reducedMotion) setActive(next);
+      // Report where the rail is going, not each shirt it passes on the way.
+      onFeature(next);
 
       // Keep keyboard focus on the shirt at the front.
       if (document.activeElement?.closest("[data-outfit]")) {
         stage.current?.querySelector<HTMLElement>(`[data-outfit="${next}"]`)?.focus({ preventScroll: true });
       }
     },
-    [last, position, reducedMotion],
+    [last, onFeature, position, reducedMotion],
   );
 
   const select = useCallback(
@@ -117,6 +127,18 @@ export function Rail({ outfits, initialOpen, onOpenChange }: Props) {
   );
 
   useEffect(() => onOpenChange(open ? pulledIndex : null), [onOpenChange, open, pulledIndex]);
+
+  // Picking a set in "See it on" brings it to the front here too.
+  useEffect(() => {
+    if (!open && featured !== target.current) goTo(featured);
+  }, [featured, goTo, open]);
+
+  const handled = useRef<number | null>(null);
+  useEffect(() => {
+    if (!request || handled.current === request.seq) return;
+    handled.current = request.seq;
+    select(request.index);
+  }, [request, select]);
 
   // Opening moves focus to the details, so closing hands it back to the shirt.
   const wasOpen = useRef(false);
@@ -132,6 +154,8 @@ export function Rail({ outfits, initialOpen, onOpenChange }: Props) {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      // Esc in the size guide closes the guide, not the set.
+      if ((event.target as HTMLElement).closest("dialog")) return;
       if (open) {
         if (event.key === "Escape") pushBack();
         return;
