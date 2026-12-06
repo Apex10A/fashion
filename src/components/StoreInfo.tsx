@@ -5,7 +5,7 @@ import { SizeTable } from "./SizeTable";
 export function StoreInfo() {
   const { ordering, sizeGuide } = brand;
   return (
-    <div className="border-t border-ink/15 bg-wall-light px-5 py-12 md:px-10 md:py-16">
+    <div className="after-room px-5 py-12 md:px-10 md:py-16">
       <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
         <section aria-labelledby="ordering">
           <h2
