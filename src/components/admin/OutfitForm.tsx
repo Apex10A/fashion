@@ -20,12 +20,17 @@ import { preparePhoto, type PreparedPhoto } from "@/lib/prepare-photo";
 import { PHOTO_BUCKET, supabaseBrowser } from "@/lib/supabase-browser";
 import { PocketPicker } from "./PocketPicker";
 
-type Kind = "shirt_front" | "shirt_back" | "trousers";
+type Kind = "shirt_front" | "shirt_back" | "trousers" | "model";
 
 const photoFields: { kind: Kind; label: string; required: boolean }[] = [
   { kind: "shirt_front", label: "Shirt, front (with the pocket patch)", required: true },
   { kind: "shirt_back", label: "Shirt, back (optional)", required: false },
   { kind: "trousers", label: "Trousers", required: true },
+  {
+    kind: "model",
+    label: "Model wearing the set (optional, for Try it on: same man, pose and framing as the base photo)",
+    required: false,
+  },
 ];
 
 const blank = {

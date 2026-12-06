@@ -14,6 +14,13 @@ export const brand = {
   matchHint: "The pocket is cut from the trouser fabric. Touch it to see the match.",
   gridHint: "Pick a set to see the shirt with its trousers",
   imageNote: "Demo images (AI-generated)",
+  tryOnHint: "Pick a set to see it on",
+  tryOnPanelHint: "Same man, same pose: only the set changes.",
+  /**
+   * Try it on: the store's model before he puts a set on. Every set's model
+   * photo must share this framing (same size, same crop) so they swap in place.
+   */
+  model: { src: "/products/00-model.webp", width: 864, height: 1152 },
   /** International format, digits only. Supabase stores.whatsapp wins when set. */
   whatsapp: "2348160862773",
   locale: "en-NG",

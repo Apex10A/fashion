@@ -15,7 +15,7 @@ Take the MECHANICS and the calm editorial feel. Do NOT copy its brand, name, lay
 Next.js (App Router), TypeScript strict, Tailwind, Framer Motion (`motion`), Supabase (Postgres + Storage), Zod, Vercel. No WebGL in v1. Use CSS 3D transforms (`perspective`, `translateZ`, `rotateY`). Add shaders later only if it clearly earns it.
 
 ## Assets (already generated, AI-made demo images)
-Raw images live in `/assets/raw` (JPEG), up to 3 per outfit, named:
+Raw images live in `/assets/raw` (JPEG), up to 3 garment photos per outfit plus the model photos for Try it on (see that section), named:
 - `01-trousers.jpg` (Ankara trousers on a clip hanger, front)
 - `01-shirt-front.jpg` (plain shirt on a hanger, Ankara patch on the chest pocket)
 - `01-shirt-back.jpg` (same shirt, back; optional, see Product rule 3)
@@ -87,7 +87,7 @@ RLS: public read of published rows. Writes via a simple admin route behind Supab
 Fabric: cotton shirt, Ankara wax-print cotton trousers. Fit: relaxed straight. Made in: Nigeria (demo).
 
 ## Components
-`Rail` (rod + positioned shirts), `RackItem` (hanger, two faces, pull and flip states), `MatchedTrousers` (appears beside the pulled-out shirt, with the pocket link), `DetailsPanel`, `HookBar` (shortlist), `Counter` (01 / 06), `HintLine`, `GridFallback`, `OrderButton`.
+`Rail` (rod + positioned shirts), `RackItem` (hanger, two faces, pull and flip states), `MatchedTrousers` (appears beside the pulled-out shirt, with the pocket link), `DetailsPanel`, `HookBar` (shortlist), `Counter` (01 / 06), `HintLine`, `GridFallback`, `TryOn`, `ViewToggle`, `OrderButton`.
 
 ## Motion rules
 - Spring physics, not linear tweens. Slight swing (rotateZ 1 to 2 degrees) when a shirt is pushed. Shirts further from the centre are smaller, dimmer and angled.
@@ -95,8 +95,11 @@ Fabric: cotton shirt, Ankara wax-print cotton trousers. Fit: relaxed straight. M
 - Nothing animates for longer than about 600 ms except the flip.
 - Respect `prefers-reduced-motion`: swap to fades.
 
-## Later (not v1): "Try it on" mode
-A second view where one man stands in the middle and the outfit changes as you pick pieces (one base model photo, then the same man, same pose, wearing each outfit). Do not build this now. Keep the data model ready: `outfit_images.kind = 'model'`.
+## "Try it on" view (built after step 8)
+A third view beside Rail and Grid: one man stands in the middle of the room and crossfades into a set when you pick it from a strip of the six. Whole sets only, no mix and match (we sell sets). The same details panel and WhatsApp order sit beside him ("Take it off" returns to the base outfit; Esc too). No turn around: there is no back photo of the model.
+- Photos: `assets/raw/00-model.jpg` (base, plain white tee) and `NN-model.jpg` per set, all the same size, man, pose and framing. AI-generated with Gemini from the base photo. `scripts/cutout.py` keeps model photos full-frame (no trim) so they swap in place and a same-size upload from /admin lines up too.
+- Data: the base lives in `brand.model` (it belongs to the store); each set's photo is an `outfit_images` row with kind `model`, optional in /admin. A set without one shows its shirt beside its trousers instead.
+- The view switch is three buttons (Rail, Grid, Try on); the choice is remembered like before. Detection still only picks rail or grid.
 
 ## Build order
 0. Cut-out script and contact sheet (see Assets). Show me the contact sheet before continuing.

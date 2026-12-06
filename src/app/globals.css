@@ -26,8 +26,9 @@ body {
   }
 }
 
-/* Until React swaps in the grid, do not show the rail it rendered on the server. */
-html[data-view="grid"] [aria-label="Outfits on the rail"] {
+/* Until React swaps in the chosen view, do not show the rail it rendered on the server. */
+html[data-view="grid"] [aria-label="Outfits on the rail"],
+html[data-view="try"] [aria-label="Outfits on the rail"] {
   visibility: hidden;
 }
 

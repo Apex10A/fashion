@@ -2,7 +2,9 @@
 
 import { useCallback, useSyncExternalStore } from "react";
 
-export type View = "rail" | "grid";
+export type View = "rail" | "grid" | "try";
+
+export const views: readonly View[] = ["rail", "grid", "try"];
 
 const STORAGE_KEY = "view";
 const CHANGE_EVENT = "viewchange";
@@ -16,7 +18,7 @@ const CHANGE_EVENT = "viewchange";
 export const chooseViewScript = `(() => {
   let view;
   try { view = localStorage.getItem(${JSON.stringify(STORAGE_KEY)}); } catch {}
-  if (view !== "rail" && view !== "grid") {
+  if (!${JSON.stringify(views)}.includes(view)) {
     const lowEnd = (navigator.deviceMemory ?? 8) <= 2 && (navigator.hardwareConcurrency ?? 8) <= 4;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     view = lowEnd || still ? "grid" : "rail";
@@ -24,7 +26,10 @@ export const chooseViewScript = `(() => {
   document.documentElement.dataset.view = view;
 })();`;
 
-const read = (): View => (document.documentElement.dataset.view === "grid" ? "grid" : "rail");
+const read = (): View => {
+  const view = document.documentElement.dataset.view as View;
+  return views.includes(view) ? view : "rail";
+};
 
 const subscribe = (onChange: () => void) => {
   window.addEventListener(CHANGE_EVENT, onChange);
