@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { brand, formatPrice } from "@/brand";
 import type { Outfit } from "@/data/types";
 import { DetailsPanel } from "./DetailsPanel";
+import type { OpenRequest } from "./Rail";
 import { TrousersImage } from "./MatchedTrousers";
 
 /** The same outfits and details as the rail, without 3D or motion. */
@@ -13,9 +14,11 @@ type Props = {
   /** Outfit to show open on arrival, or null for the grid. */
   initialOpen: number | null;
   onOpenChange: (index: number | null) => void;
+  /** Open this set (from "Choose sizes and order" below). */
+  request: OpenRequest | null;
 };
 
-export function GridFallback({ outfits, initialOpen, onOpenChange }: Props) {
+export function GridFallback({ outfits, initialOpen, onOpenChange, request }: Props) {
   const [openIndex, setOpenIndex] = useState(initialOpen);
   useEffect(() => onOpenChange(openIndex), [onOpenChange, openIndex]);
   const [turned, setTurned] = useState(false);
@@ -29,6 +32,15 @@ export function GridFallback({ outfits, initialOpen, onOpenChange }: Props) {
     window.scrollTo({ top: 0 });
   };
 
+  const handled = useRef<number | null>(null);
+  useEffect(() => {
+    if (!request || handled.current === request.seq) return;
+    handled.current = request.seq;
+    lastOpened.current = request.index;
+    setTurned(false);
+    setOpenIndex(request.index);
+  }, [request]);
+
   // Hand focus back to the card that was opened.
   useEffect(() => {
     if (openIndex !== null || lastOpened.current === null) return;
@@ -37,7 +49,10 @@ export function GridFallback({ outfits, initialOpen, onOpenChange }: Props) {
 
   useEffect(() => {
     if (openIndex === null) return;
-    const onKeyDown = (event: KeyboardEvent) => event.key === "Escape" && setOpenIndex(null);
+    const onKeyDown = (event: KeyboardEvent) => {
+      // Esc in the size guide closes the guide, not the set.
+      if (event.key === "Escape" && !(event.target as HTMLElement).closest("dialog")) setOpenIndex(null);
+    };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [openIndex]);
@@ -90,7 +105,10 @@ export function GridFallback({ outfits, initialOpen, onOpenChange }: Props) {
                 />
               </div>
               <p className="mt-2 font-serif text-xl leading-tight italic md:text-2xl">{outfit.name}</p>
-              <p className="mt-0.5 text-sm font-semibold tabular-nums">{formatPrice(outfit.price)}</p>
+              <p className="mt-0.5 text-sm font-semibold tabular-nums">
+                {formatPrice(outfit.price)}{" "}
+                <span className="font-normal text-ink-soft">{brand.priceNote}</span>
+              </p>
             </button>
           </li>
         ))}

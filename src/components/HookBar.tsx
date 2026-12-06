@@ -4,18 +4,38 @@ import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
-import { formatPrice } from "@/brand";
+import { formatPrice, shortlistMessage } from "@/brand";
 import type { Outfit } from "@/data/types";
-import { useShortlist } from "@/shortlist";
+import { type Saved, useShortlist } from "@/shortlist";
+import { WhatsAppIcon } from "./OrderButton";
+import { useStore } from "./StoreContext";
 
 const SHOWN_ON_HOOK = 3;
 
+type Line = Outfit & Pick<Saved, "shirtSize" | "waist">;
+
 /** The side hook: saved sets hang from it, and it opens the list of them. */
 export function HookBar({ outfits }: { outfits: Outfit[] }) {
-  const { slugs, remove } = useShortlist();
-  const saved = slugs
-    .map((slug) => outfits.find((outfit) => outfit.slug === slug))
-    .filter((outfit): outfit is Outfit => outfit !== undefined);
+  const { items, remove } = useShortlist();
+  const { whatsapp } = useStore();
+  const saved = items.flatMap((item): Line[] => {
+    const outfit = outfits.find((candidate) => candidate.slug === item.slug);
+    return outfit ? [{ ...outfit, shirtSize: item.shirtSize, waist: item.waist }] : [];
+  });
+  const total = saved.reduce((sum, outfit) => sum + outfit.price, 0);
+
+  const orderHref = (origin: string) =>
+    `https://wa.me/${whatsapp}?text=${encodeURIComponent(
+      shortlistMessage(
+        saved.map((outfit) => ({
+          outfit: outfit.name,
+          price: outfit.price,
+          shirtSize: outfit.shirtSize,
+          waist: outfit.waist,
+          url: `${origin}/outfits/${outfit.slug}`,
+        })),
+      ),
+    )}`;
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const root = useRef<HTMLDivElement>(null);
@@ -113,6 +133,11 @@ export function HookBar({ outfits }: { outfits: Outfit[] }) {
                     <span>
                       <span className="block font-serif text-lg leading-tight italic">{outfit.name}</span>
                       <span className="block text-sm tabular-nums">{formatPrice(outfit.price)}</span>
+                      <span className="block text-xs text-ink-soft">
+                        {outfit.shirtSize && outfit.waist
+                          ? `Shirt ${outfit.shirtSize} · Waist ${outfit.waist}`
+                          : "Sizes not chosen"}
+                      </span>
                     </span>
                   </Link>
                   <button
@@ -134,6 +159,34 @@ export function HookBar({ outfits }: { outfits: Outfit[] }) {
                 </li>
               ))}
             </ul>
+          )}
+          {saved.length > 0 && (
+            <div className="mt-4 border-t border-ink/15 pt-3">
+              <p className="flex justify-between text-sm">
+                <span>
+                  Total for {saved.length} {saved.length === 1 ? "set" : "sets"}
+                </span>
+                <span className="font-semibold tabular-nums">{formatPrice(total)}</span>
+              </p>
+              <a
+                href={orderHref("")}
+                target="_blank"
+                rel="noopener noreferrer"
+                // Built on click so the links in the message use the real site address.
+                onClick={(event) => {
+                  event.currentTarget.href = orderHref(window.location.origin);
+                }}
+                className="mt-3 flex min-h-12 items-center justify-center gap-2 rounded-full bg-ink px-5 text-sm font-semibold text-wall transition-colors hover:bg-ink/85"
+              >
+                <WhatsAppIcon />
+                Order all on WhatsApp
+              </a>
+              {saved.some((outfit) => !outfit.shirtSize || !outfit.waist) && (
+                <p className="mt-2 text-xs text-ink-soft">
+                  Sets without sizes go as &ldquo;sizes to confirm&rdquo;. Open one to choose.
+                </p>
+              )}
+            </div>
           )}
         </div>
       )}

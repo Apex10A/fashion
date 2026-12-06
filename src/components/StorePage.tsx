@@ -4,23 +4,34 @@ import type { Store } from "@/data/outfits";
 import { Catalogue } from "./Catalogue";
 import { HookBar } from "./HookBar";
 import { StoreProvider } from "./StoreContext";
+import { StoreInfo } from "./StoreInfo";
 import { ViewToggle } from "./ViewToggle";
 
 /** The whole store. An outfit page is the same page with that outfit pulled out. */
-export function StorePage({ store, openSlug }: { store: Store; openSlug?: string }) {
+export function StorePage({
+  store,
+  openSlug,
+}: {
+  store: Store;
+  openSlug?: string;
+}) {
   const { outfits, whatsapp } = store;
   return (
     <StoreProvider whatsapp={whatsapp}>
-      <div className="room flex min-h-svh flex-col overflow-x-clip">
-        <header className="flex items-center justify-between gap-4 px-5 pt-4 md:px-10 md:pt-6">
+      <div className="flex min-h-svh flex-col overflow-x-clip bg-wall">
+        {/* A fixed height, so the rail's room can slide up underneath it (see Catalogue). */}
+        <header className="relative z-10 flex h-(--header-h) flex-wrap content-center items-center justify-between gap-x-4 gap-y-3 px-5 pt-2 md:flex-nowrap md:px-10 md:pt-2">
           <div className="md:flex md:items-baseline md:gap-6">
             <p className="font-display text-2xl leading-none md:text-3xl">
               <Link href="/">{brand.name}</Link>
             </p>
             {/* Left out on phones: no room beside the hook and view switch. */}
-          <p className="mt-1 hidden text-xs text-ink-soft sm:block md:mt-0 md:text-sm">{brand.season}</p>
+            <p className="mt-1 hidden text-xs text-ink-soft sm:block md:mt-0 md:text-sm">
+              {brand.season}
+            </p>
           </div>
-          <div className="flex items-center gap-2">
+          {/* On phones the view switch takes its own row, so it has room for words. */}
+          <div className="contents md:flex md:items-center md:gap-2">
             <HookBar outfits={outfits} />
             <ViewToggle />
           </div>
@@ -30,12 +41,57 @@ export function StorePage({ store, openSlug }: { store: Store; openSlug?: string
             {brand.name}: {brand.tagline}
           </h1>
           {/* Keyed so following a link to another outfit opens that one. */}
-          <Catalogue key={openSlug ?? ""} outfits={outfits} openSlug={openSlug} />
+          <Catalogue
+            key={openSlug ?? ""}
+            outfits={outfits}
+            openSlug={openSlug}
+          />
+          <StoreInfo />
         </main>
-        <footer className="px-5 pb-1 text-center text-xs text-ink-soft md:px-10 md:pb-3 md:text-right">
-          {brand.imageNote}
-        </footer>
+        <Footer whatsapp={whatsapp} />
       </div>
     </StoreProvider>
+  );
+}
+
+/** "+234 816 086 2773" from "2348160862773". */
+const displayNumber = (digits: string) =>
+  digits.length === 13
+    ? `+${digits.slice(0, 3)} ${digits.slice(3, 6)} ${digits.slice(6, 9)} ${digits.slice(9)}`
+    : `+${digits}`;
+
+function Footer({ whatsapp }: { whatsapp: string }) {
+  return (
+    <footer className="border-t border-ink/15 bg-wall-light px-5 pt-6 pb-8 text-sm md:px-10">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-baseline justify-between gap-x-8 gap-y-3">
+        <p className="font-display text-2xl leading-none">{brand.name}</p>
+        <ul className="flex flex-wrap gap-x-6 gap-y-2 text-ink-soft">
+          <li>{brand.city}</li>
+          <li>
+            <a
+              href={`https://wa.me/${whatsapp}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-4 hover:text-ink"
+            >
+              WhatsApp {displayNumber(whatsapp)}
+            </a>
+          </li>
+          {brand.instagram && (
+            <li>
+              <a
+                href={`https://instagram.com/${brand.instagram}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline underline-offset-4 hover:text-ink"
+              >
+                @{brand.instagram}
+              </a>
+            </li>
+          )}
+          <li>{brand.imageNote}</li>
+        </ul>
+      </div>
+    </footer>
   );
 }
