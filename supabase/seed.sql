@@ -7,7 +7,7 @@ on conflict (slug) do update set name = excluded.name, whatsapp = excluded.whats
 
 with outfit as (
   insert into public.outfits (store_id, slug, name, place, price, shirt_colour, trouser_pattern, fabric, fit, made_in, shirt_sizes, waist_sizes, patch, sort, published)
-  select id, 'marina', 'The Marina Set', 'Marina', 78000, 'White', 'orange and navy geometric', 'Cotton shirt, Ankara wax-print cotton trousers', 'Relaxed straight', 'Nigeria (demo)', array['S', 'M', 'L', 'XL']::text[], array['30', '32', '34', '36', '38']::text[], '{"x":0.576,"y":0.404,"width":0.163,"height":0.143}'::jsonb, 0, true
+  select id, 'sunset-geo', 'Sunset Geo Set', 'Sunset', 78000, 'White', 'orange and navy geometric', 'Cotton shirt, Ankara wax-print cotton trousers', 'Relaxed straight', 'Nigeria (demo)', array['S', 'M', 'L', 'XL']::text[], array['30', '32', '34', '36', '38']::text[], '{"x":0.576,"y":0.404,"width":0.163,"height":0.143}'::jsonb, 0, true
   from public.stores where slug = 'sade-atelier'
   on conflict (store_id, slug) do update set
     name = excluded.name, place = excluded.place, price = excluded.price,
@@ -29,7 +29,7 @@ on conflict (outfit_id, kind) do update set url = excluded.url, width = excluded
 
 with outfit as (
   insert into public.outfits (store_id, slug, name, place, price, shirt_colour, trouser_pattern, fabric, fit, made_in, shirt_sizes, waist_sizes, patch, sort, published)
-  select id, 'ikoyi', 'The Ikoyi Set', 'Ikoyi', 85000, 'Black', 'bold blue and yellow', 'Cotton shirt, Ankara wax-print cotton trousers', 'Relaxed straight', 'Nigeria (demo)', array['S', 'M', 'L', 'XL']::text[], array['30', '32', '34', '36', '38']::text[], '{"x":0.566,"y":0.392,"width":0.187,"height":0.144}'::jsonb, 1, true
+  select id, 'cobalt-crown', 'Cobalt Crown Set', 'Cobalt', 85000, 'Black', 'bold blue and yellow', 'Cotton shirt, Ankara wax-print cotton trousers', 'Relaxed straight', 'Nigeria (demo)', array['S', 'M', 'L', 'XL']::text[], array['30', '32', '34', '36', '38']::text[], '{"x":0.566,"y":0.392,"width":0.187,"height":0.144}'::jsonb, 1, true
   from public.stores where slug = 'sade-atelier'
   on conflict (store_id, slug) do update set
     name = excluded.name, place = excluded.place, price = excluded.price,
@@ -51,7 +51,7 @@ on conflict (outfit_id, kind) do update set url = excluded.url, width = excluded
 
 with outfit as (
   insert into public.outfits (store_id, slug, name, place, price, shirt_colour, trouser_pattern, fabric, fit, made_in, shirt_sizes, waist_sizes, patch, sort, published)
-  select id, 'surulere', 'The Surulere Set', 'Surulere', 72000, 'Cream', 'green and gold', 'Cotton shirt, Ankara wax-print cotton trousers', 'Relaxed straight', 'Nigeria (demo)', array['S', 'M', 'L', 'XL']::text[], array['30', '32', '34', '36', '38']::text[], '{"x":0.569,"y":0.406,"width":0.172,"height":0.139}'::jsonb, 2, true
+  select id, 'palm-gold', 'Palm Gold Set', 'Palm', 72000, 'Cream', 'green and gold', 'Cotton shirt, Ankara wax-print cotton trousers', 'Relaxed straight', 'Nigeria (demo)', array['S', 'M', 'L', 'XL']::text[], array['30', '32', '34', '36', '38']::text[], '{"x":0.569,"y":0.406,"width":0.172,"height":0.139}'::jsonb, 2, true
   from public.stores where slug = 'sade-atelier'
   on conflict (store_id, slug) do update set
     name = excluded.name, place = excluded.place, price = excluded.price,
@@ -73,7 +73,7 @@ on conflict (outfit_id, kind) do update set url = excluded.url, width = excluded
 
 with outfit as (
   insert into public.outfits (store_id, slug, name, place, price, shirt_colour, trouser_pattern, fabric, fit, made_in, shirt_sizes, waist_sizes, patch, sort, published)
-  select id, 'yaba', 'The Yaba Set', 'Yaba', 68000, 'White', 'red and black', 'Cotton shirt, Ankara wax-print cotton trousers', 'Relaxed straight', 'Nigeria (demo)', array['S', 'M', 'L', 'XL']::text[], array['30', '32', '34', '36', '38']::text[], '{"x":0.568,"y":0.4,"width":0.185,"height":0.149}'::jsonb, 3, true
+  select id, 'crimson-line', 'Crimson Line Set', 'Crimson', 68000, 'White', 'red and black', 'Cotton shirt, Ankara wax-print cotton trousers', 'Relaxed straight', 'Nigeria (demo)', array['S', 'M', 'L', 'XL']::text[], array['30', '32', '34', '36', '38']::text[], '{"x":0.568,"y":0.4,"width":0.185,"height":0.149}'::jsonb, 3, true
   from public.stores where slug = 'sade-atelier'
   on conflict (store_id, slug) do update set
     name = excluded.name, place = excluded.place, price = excluded.price,
@@ -95,7 +95,7 @@ on conflict (outfit_id, kind) do update set url = excluded.url, width = excluded
 
 with outfit as (
   insert into public.outfits (store_id, slug, name, place, price, shirt_colour, trouser_pattern, fabric, fit, made_in, shirt_sizes, waist_sizes, patch, sort, published)
-  select id, 'ajah', 'The Ajah Set', 'Ajah', 74000, 'Light blue', 'indigo and white', 'Cotton shirt, Ankara wax-print cotton trousers', 'Relaxed straight', 'Nigeria (demo)', array['S', 'M', 'L', 'XL']::text[], array['30', '32', '34', '36', '38']::text[], '{"x":0.566,"y":0.404,"width":0.183,"height":0.15}'::jsonb, 4, true
+  select id, 'indigo-wave', 'Indigo Wave Set', 'Indigo', 74000, 'Light blue', 'indigo and white', 'Cotton shirt, Ankara wax-print cotton trousers', 'Relaxed straight', 'Nigeria (demo)', array['S', 'M', 'L', 'XL']::text[], array['30', '32', '34', '36', '38']::text[], '{"x":0.566,"y":0.404,"width":0.183,"height":0.15}'::jsonb, 4, true
   from public.stores where slug = 'sade-atelier'
   on conflict (store_id, slug) do update set
     name = excluded.name, place = excluded.place, price = excluded.price,
@@ -117,7 +117,7 @@ on conflict (outfit_id, kind) do update set url = excluded.url, width = excluded
 
 with outfit as (
   insert into public.outfits (store_id, slug, name, place, price, shirt_colour, trouser_pattern, fabric, fit, made_in, shirt_sizes, waist_sizes, patch, sort, published)
-  select id, 'lekki', 'The Lekki Set', 'Lekki', 92000, 'Charcoal grey', 'burgundy and mustard', 'Cotton shirt, Ankara wax-print cotton trousers', 'Relaxed straight', 'Nigeria (demo)', array['S', 'M', 'L', 'XL']::text[], array['30', '32', '34', '36', '38']::text[], '{"x":0.563,"y":0.403,"width":0.183,"height":0.152}'::jsonb, 5, true
+  select id, 'wine-ochre', 'Wine & Ochre Set', 'Wine', 92000, 'Charcoal grey', 'burgundy and mustard', 'Cotton shirt, Ankara wax-print cotton trousers', 'Relaxed straight', 'Nigeria (demo)', array['S', 'M', 'L', 'XL']::text[], array['30', '32', '34', '36', '38']::text[], '{"x":0.563,"y":0.403,"width":0.183,"height":0.152}'::jsonb, 5, true
   from public.stores where slug = 'sade-atelier'
   on conflict (store_id, slug) do update set
     name = excluded.name, place = excluded.place, price = excluded.price,

@@ -3,7 +3,7 @@ export type ProductImage = { src: string; width: number; height: number };
 export type Outfit = {
   slug: string;
   name: string;
-  /** Short place name painted on the wall behind the rail. */
+  /** One short word painted large on the wall behind the rail (e.g. "Sunset"). */
   place: string;
   price: number;
   shirtColour: string;

@@ -15,7 +15,7 @@ create table if not exists public.outfits (
   store_id uuid not null references public.stores (id) on delete cascade,
   slug text not null,
   name text not null,
-  -- Short place name painted on the wall behind the rail.
+  -- One short word painted large on the wall behind the rail (e.g. Sunset).
   place text not null,
   price integer not null check (price >= 0),
   shirt_colour text not null,
