@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 import { useEffect, useId, useRef, useState } from "react";
 import { brand, formatPrice } from "@/brand";
 import type { Outfit } from "@/data/types";
+import { flyToHook } from "@/fly";
 import { useShortlist } from "@/shortlist";
 import { OrderButton } from "./OrderButton";
 import { SizeGuideButton } from "./SizeGuideButton";
@@ -128,8 +129,9 @@ export function DetailsPanel({ outfit, turned, onTurn, onBack, backLabel, hint =
         <button
           type="button"
           aria-pressed={saved}
-          onClick={() => {
+          onClick={(event) => {
             prefilled.current = true;
+            if (!saved) flyToHook(outfit, event.currentTarget);
             toggle(outfit.slug, { shirtSize, waist });
           }}
           className={`${buttonClass} flex-none border-ink/30 hover:border-ink ${saved ? "bg-ink/10" : ""}`}

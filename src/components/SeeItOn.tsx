@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import Image, { getImageProps } from "next/image";
 import { brand, formatPrice } from "@/brand";
 import type { Outfit, ProductImage } from "@/data/types";
+import { flyToHook } from "@/fly";
 import { useShortlist } from "@/shortlist";
 
 type Props = {
@@ -101,9 +102,10 @@ export function SeeItOn({ outfits, featured, onFeature, onOrder }: Props) {
             <button
               type="button"
               aria-pressed={saved}
-              onClick={() =>
-                toggle(outfit.slug, { shirtSize: null, waist: null })
-              }
+              onClick={(event) => {
+                if (!saved) flyToHook(outfit, event.currentTarget);
+                toggle(outfit.slug, { shirtSize: null, waist: null });
+              }}
               className={`min-h-12 cursor-pointer rounded-full border border-ink/30 px-4 text-sm font-semibold whitespace-nowrap transition-colors hover:border-ink ${saved ? "bg-ink/10" : ""}`}
             >
               {saved ? "On the hook" : "Shortlist"}

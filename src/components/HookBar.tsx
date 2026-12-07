@@ -1,11 +1,12 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
-import Image from "next/image";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { formatPrice, shortlistMessage } from "@/brand";
 import type { Outfit } from "@/data/types";
+import { FLY_EVENT, type Flight } from "@/fly";
 import { type Saved, useShortlist } from "@/shortlist";
 import { WhatsAppIcon } from "./OrderButton";
 import { useStore } from "./StoreContext";
@@ -39,6 +40,65 @@ export function HookBar({ outfits }: { outfits: Outfit[] }) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const root = useRef<HTMLDivElement>(null);
+  const headerHook = useRef<HTMLButtonElement>(null);
+  const floatingHook = useRef<HTMLButtonElement>(null);
+  const reduced = useReducedMotion();
+
+  // Once the header has scrolled away, a small copy of the hook stays in the corner.
+  const [floating, setFloating] = useState(false);
+  useEffect(() => {
+    const hook = headerHook.current;
+    if (!hook) return;
+    const observer = new IntersectionObserver(([entry]) => setFloating(!entry.isIntersecting));
+    observer.observe(hook);
+    return () => observer.disconnect();
+  }, []);
+
+  // A set just went on: its shirt flies from the button into whichever hook is showing.
+  const [flights, setFlights] = useState<(Flight & { id: number; to: { x: number; y: number } })[]>([]);
+  const [bumps, setBumps] = useState(0);
+  const [announced, setAnnounced] = useState("");
+  useEffect(() => {
+    let id = 0;
+    const onFly = (event: Event) => {
+      const flight = (event as CustomEvent<Flight>).detail;
+      setAnnounced(`${flight.name} added to your shortlist`);
+      const target = (floatingHook.current ?? headerHook.current)?.getBoundingClientRect();
+      if (reduced || !target) return;
+      const from = flight.from;
+      setFlights((list) => [
+        ...list,
+        {
+          ...flight,
+          id: ++id,
+          to: {
+            x: target.left + target.width / 2 - (from.left + from.width / 2),
+            y: target.top + target.height / 2 - (from.top + from.height / 2),
+          },
+        },
+      ]);
+    };
+    window.addEventListener(FLY_EVENT, onFly);
+    return () => window.removeEventListener(FLY_EVENT, onFly);
+  }, [reduced]);
+
+  const hookIcon = (
+    <motion.svg
+      key={bumps}
+      viewBox="0 0 20 24"
+      className="h-6 w-5 shrink-0 origin-top"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      aria-hidden
+      initial={bumps && !reduced ? { rotate: -22, scale: 1.25 } : false}
+      animate={{ rotate: 0, scale: 1 }}
+      transition={{ type: "spring", stiffness: 320, damping: 7 }}
+    >
+      <path d="M10 22V9a3.5 3.5 0 1 0-3.5-3.5M3 22h14" />
+    </motion.svg>
+  );
+  const label = `Shortlist, ${saved.length} ${saved.length === 1 ? "set" : "sets"}`;
 
   useEffect(() => {
     if (!open) return;
@@ -62,23 +122,15 @@ export function HookBar({ outfits }: { outfits: Outfit[] }) {
   return (
     <div ref={root} className="relative">
       <button
+        ref={headerHook}
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
-        aria-label={`Shortlist, ${saved.length} ${saved.length === 1 ? "set" : "sets"}`}
+        aria-label={label}
         onClick={() => setOpen((value) => !value)}
         className="relative flex h-11 cursor-pointer items-start gap-0.5 rounded-full border border-ink/25 pt-1.5 pr-3 pl-2 transition-colors hover:border-ink"
       >
-        <svg
-          viewBox="0 0 20 24"
-          className="h-6 w-5 shrink-0"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          aria-hidden
-        >
-          <path d="M10 22V9a3.5 3.5 0 1 0-3.5-3.5M3 22h14" />
-        </svg>
+        {hookIcon}
         <span className="flex h-7 items-start -space-x-1.5" aria-hidden>
           <AnimatePresence initial={false}>
             {saved.slice(-SHOWN_ON_HOOK).map((outfit) => (
@@ -105,10 +157,67 @@ export function HookBar({ outfits }: { outfits: Outfit[] }) {
         <span className="self-center pl-1 text-sm font-semibold tabular-nums">{saved.length}</span>
       </button>
 
+      <AnimatePresence>
+        {floating && (
+          <motion.button
+            ref={floatingHook}
+            type="button"
+            aria-expanded={open}
+            aria-controls={panelId}
+            aria-label={label}
+            onClick={() => setOpen((value) => !value)}
+            initial={{ scale: 0.6, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0.6, opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="fixed top-3 right-3 z-290 grid size-12 cursor-pointer place-items-center rounded-full border border-ink/20 bg-wall pb-0.5 shadow-lg transition-colors hover:border-ink"
+          >
+            {hookIcon}
+            <span className="absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-ink px-1 text-[11px] font-semibold text-wall tabular-nums">
+              {saved.length}
+            </span>
+          </motion.button>
+        )}
+      </AnimatePresence>
+
+      <p className="sr-only" aria-live="polite">
+        {announced}
+      </p>
+
+      {flights.map((flight) => {
+        const { props } = getImageProps({ src: flight.src, width: 48, height: 64, alt: "", sizes: "48px" });
+        const { from, to } = flight;
+        return (
+          <motion.img
+            key={flight.id}
+            src={props.src}
+            srcSet={props.srcSet}
+            sizes={props.sizes}
+            alt=""
+            aria-hidden
+            className="pointer-events-none fixed z-310 h-16 w-auto drop-shadow-lg"
+            style={{ left: from.left + from.width / 2 - 24, top: from.top + from.height / 2 - 32 }}
+            initial={{ x: 0, y: 0, scale: 0.6, opacity: 0 }}
+            animate={{
+              x: [0, to.x * 0.25, to.x],
+              y: [0, Math.min(to.y, 0) * 0.25 - 60, to.y],
+              scale: [0.6, 1.15, 0.35],
+              rotate: [0, -10, 6],
+              opacity: [0, 1, 0.9],
+            }}
+            transition={{ duration: 0.7, times: [0, 0.3, 1], ease: "easeInOut" }}
+            onAnimationComplete={() => {
+              setFlights((list) => list.filter((other) => other.id !== flight.id));
+              setBumps((value) => value + 1);
+            }}
+          />
+        );
+      })}
+
       {open && (
         <div
           id={panelId}
-          className="absolute top-13 right-0 z-300 w-[min(20rem,calc(100vw-2.5rem))] rounded-xl border border-ink/15 bg-wall p-4 shadow-xl"
+          className={`${floating ? "fixed top-17 right-3" : "absolute top-13 right-0"} z-300 w-[min(20rem,calc(100vw-1.5rem))] rounded-xl border border-ink/15 bg-wall p-4 shadow-xl`}
         >
           <p className="text-sm font-semibold">On the hook</p>
           {saved.length === 0 ? (
