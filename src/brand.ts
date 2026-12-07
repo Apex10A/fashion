@@ -17,6 +17,9 @@ export const brand = {
   /** After every price: the price is for shirt and trousers together. */
   priceNote: "for the set",
   tryOnTitle: "See it on",
+  /** The switch in an open set's details that shows it on the model. */
+  onModelLabel: "See it on the model",
+  onModelHint: "Switch back to the hanger to turn it around or see the pocket match.",
   tryOnHint: "He wears the set at the front of the rail. Pick another to change him.",
   /** Where the seller is, for the footer. */
   city: "Lagos, Nigeria",

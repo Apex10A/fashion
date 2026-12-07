@@ -18,7 +18,9 @@ import type { Outfit } from "@/data/types";
 import { Counter } from "./Counter";
 import { DetailsPanel } from "./DetailsPanel";
 import { HintLine } from "./HintLine";
+import type { OpenRequest } from "./OpenSet";
 import { MatchedTrousers, TrousersImage } from "./MatchedTrousers";
+import { ModelPhoto } from "./ModelPhoto";
 import { RackItem } from "./RackItem";
 import { usePulledOutfit } from "./usePulledOutfit";
 
@@ -55,12 +57,9 @@ type Props = {
   /** The set at the front, shared with "See it on" below; changing it there moves the rail. */
   featured: number;
   onFeature: (index: number) => void;
-  /** Pull this set out (from "Choose sizes and order" below). */
+  /** Pull this set out, or push the open one back (from the header's "All sets"). */
   request: OpenRequest | null;
 };
-
-/** A request to open a set; `seq` makes asking twice for the same set count. */
-export type OpenRequest = { index: number; seq: number };
 
 export function Rail({ outfits, initialOpen, onOpenChange, featured, onFeature, request }: Props) {
   const last = outfits.length - 1;
@@ -91,7 +90,11 @@ export function Rail({ outfits, initialOpen, onOpenChange, featured, onFeature, 
   } = usePulledOutfit(initialOpen);
   const [matchHovered, setMatchHovered] = useState(false);
   const [matchPinned, setMatchPinned] = useState(false);
-  const matched = open && !turned && (matchHovered || matchPinned);
+  // The set shown on the model instead of the hanger; remembered per set, so opening another starts on the hanger.
+  const [modelFor, setModelFor] = useState<number | null>(null);
+  const modelImage = open ? outfits[pulledIndex].model : undefined;
+  const onModel = Boolean(modelImage) && modelFor === pulledIndex;
+  const matched = open && !turned && !onModel && (matchHovered || matchPinned);
 
   useMotionValueEvent(position, "change", (at) => {
     setActive(Math.min(last, Math.max(0, Math.round(at))));
@@ -120,6 +123,7 @@ export function Rail({ outfits, initialOpen, onOpenChange, featured, onFeature, 
     (index: number) => {
       setMatchHovered(false);
       setMatchPinned(false);
+      setModelFor(null);
       goTo(index);
       pullOut(index);
     },
@@ -137,8 +141,9 @@ export function Rail({ outfits, initialOpen, onOpenChange, featured, onFeature, 
   useEffect(() => {
     if (!request || handled.current === request.seq) return;
     handled.current = request.seq;
-    select(request.index);
-  }, [request, select]);
+    if (request.index === null) pushBack();
+    else select(request.index);
+  }, [request, select, pushBack]);
 
   // Opening moves focus to the details, so closing hands it back to the shirt.
   const wasOpen = useRef(false);
@@ -300,7 +305,7 @@ export function Rail({ outfits, initialOpen, onOpenChange, featured, onFeature, 
             event.stopPropagation();
           }}
         >
-          <div className="rail relative mt-2" data-open={open}>
+          <div className="rail relative mt-2" data-open={open} data-model={onModel}>
             <AnimatePresence initial={false}>
               <motion.p
                 key={outfit.slug}
@@ -317,6 +322,8 @@ export function Rail({ outfits, initialOpen, onOpenChange, featured, onFeature, 
 
             <div aria-hidden className="absolute inset-x-[8%] bottom-0 h-8 rounded-[50%] bg-ink/20 blur-xl" />
 
+            {/* Faded, not removed, while the model stands in front: switching back is instant. */}
+            <div className={`transition-opacity duration-300 ${onModel ? "pointer-events-none opacity-0" : ""}`}>
             <ul>
               {outfits.map((item, index) => (
                 <RackItem
@@ -354,18 +361,40 @@ export function Rail({ outfits, initialOpen, onOpenChange, featured, onFeature, 
               aria-hidden
               className="pointer-events-none absolute inset-x-0 top-(--rod-y) z-200 h-2 bg-rod shadow-[0_5px_8px_-2px_rgb(0_0_0/0.25)] md:h-2.5"
             />
+            </div>
+
+            <AnimatePresence>
+              {onModel && modelImage && (
+                <motion.div
+                  key={pulledIndex}
+                  className="absolute inset-0 z-250 lg:pr-[23.75rem]"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.3 }}
+                  // Dragging here should not move the rail behind him.
+                  onPointerDown={(event) => event.stopPropagation()}
+                >
+                  <ModelPhoto
+                    outfit={outfits[pulledIndex]}
+                    image={modelImage}
+                    sizes="(max-width: 1024px) 80vw, 560px"
+                  />
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         </div>
 
         {open ? (
           <DetailsPanel
             key={pulledIndex}
-            backLabel="Back to rail"
             className="px-5 pt-1 pb-4 md:mx-auto md:w-full md:max-w-lg lg:relative lg:mx-0 lg:mt-20 lg:mr-10 lg:w-85 lg:justify-self-end lg:p-0 lg:pb-6 lg:[grid-area:1/1]"
             outfit={outfits[pulledIndex]}
             turned={turned}
             onTurn={turnAround}
-            onBack={pushBack}
+            onModel={onModel}
+            onToggleModel={() => setModelFor(onModel ? null : pulledIndex)}
           />
         ) : (
           <div className="grid justify-items-center gap-3 px-5 pt-1 pb-2 md:pb-4 md:grid-cols-3 md:items-end md:px-10">

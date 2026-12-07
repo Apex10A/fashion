@@ -4,7 +4,8 @@ import { useCallback, useState } from "react";
 import type { Outfit } from "@/data/types";
 import { useView } from "@/view";
 import { GridFallback } from "./GridFallback";
-import { Rail, type OpenRequest } from "./Rail";
+import { useOpenSet } from "./OpenSet";
+import { Rail } from "./Rail";
 import { SeeItOn } from "./SeeItOn";
 
 export function Catalogue({
@@ -22,26 +23,27 @@ export function Catalogue({
   });
   // The set "See it on" shows: the front of the rail, or the last one opened.
   const [featured, setFeatured] = useState(openIndex ?? 0);
-  const [request, setRequest] = useState<OpenRequest | null>(null);
+  const { setOpen, request, ask } = useOpenSet();
 
   // The address follows the open outfit, so it can be shared or reloaded.
   const onOpenChange = useCallback(
     (index: number | null) => {
       setOpenIndex(index);
+      setOpen(index !== null);
       if (index !== null) setFeatured(index);
       const path = index === null ? "/" : `/outfits/${outfits[index].slug}`;
       if (window.location.pathname !== path)
         window.history.replaceState(null, "", path);
     },
-    [outfits],
+    [outfits, setOpen],
   );
 
   /** From "See it on": open the set above, where its sizes are chosen. */
   const onOrder = useCallback((index: number) => {
-    setRequest((current) => ({ index, seq: (current?.seq ?? 0) + 1 }));
+    ask(index);
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" });
-  }, []);
+  }, [ask]);
 
   return (
     <>
@@ -72,6 +74,7 @@ export function Catalogue({
         featured={featured}
         onFeature={setFeatured}
         onOrder={onOrder}
+        single={openIndex !== null}
       />
     </>
   );

@@ -5,7 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { brand, formatPrice } from "@/brand";
 import type { Outfit } from "@/data/types";
 import { DetailsPanel } from "./DetailsPanel";
-import type { OpenRequest } from "./Rail";
+import { ModelPhoto } from "./ModelPhoto";
+import type { OpenRequest } from "./OpenSet";
 import { TrousersImage } from "./MatchedTrousers";
 
 /** The same outfits and details as the rail, without 3D or motion. */
@@ -14,7 +15,7 @@ type Props = {
   /** Outfit to show open on arrival, or null for the grid. */
   initialOpen: number | null;
   onOpenChange: (index: number | null) => void;
-  /** Open this set (from "Choose sizes and order" below). */
+  /** Open this set, or close the open one (from the header's "All sets"). */
   request: OpenRequest | null;
 };
 
@@ -22,12 +23,14 @@ export function GridFallback({ outfits, initialOpen, onOpenChange, request }: Pr
   const [openIndex, setOpenIndex] = useState(initialOpen);
   useEffect(() => onOpenChange(openIndex), [onOpenChange, openIndex]);
   const [turned, setTurned] = useState(false);
+  const [onModel, setOnModel] = useState(false);
   const lastOpened = useRef<number | null>(null);
   const list = useRef<HTMLUListElement>(null);
 
   const openOutfit = (index: number) => {
     lastOpened.current = index;
     setTurned(false);
+    setOnModel(false);
     setOpenIndex(index);
     window.scrollTo({ top: 0 });
   };
@@ -36,8 +39,9 @@ export function GridFallback({ outfits, initialOpen, onOpenChange, request }: Pr
   useEffect(() => {
     if (!request || handled.current === request.seq) return;
     handled.current = request.seq;
-    lastOpened.current = request.index;
+    if (request.index !== null) lastOpened.current = request.index;
     setTurned(false);
+    setOnModel(false);
     setOpenIndex(request.index);
   }, [request]);
 
@@ -64,14 +68,20 @@ export function GridFallback({ outfits, initialOpen, onOpenChange, request }: Pr
         aria-label="Outfit"
         className="grid gap-2 py-4 lg:grid-cols-[1fr_auto] lg:items-start lg:gap-10 lg:px-10"
       >
-        <GridDetail outfit={outfit} turned={turned} />
+        {onModel && outfit.model ? (
+          <div className="h-[min(calc(100svh-var(--header-h)-2rem),calc((100vw-2.5rem)*16/9))] px-5">
+            <ModelPhoto outfit={outfit} image={outfit.model} sizes="(max-width: 1024px) 80vw, 560px" />
+          </div>
+        ) : (
+          <GridDetail outfit={outfit} turned={turned} />
+        )}
         <DetailsPanel
           key={openIndex}
-          backLabel="Back to all sets"
           outfit={outfit}
           turned={turned}
           onTurn={() => setTurned((value) => !value)}
-          onBack={() => setOpenIndex(null)}
+          onModel={onModel && Boolean(outfit.model)}
+          onToggleModel={() => setOnModel((value) => !value)}
           className="px-5 pb-4 md:mx-auto md:w-full md:max-w-lg lg:w-85 lg:px-0"
         />
       </section>
