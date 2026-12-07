@@ -12,10 +12,11 @@ import { SizeGuideButton } from "./SizeGuideButton";
 type Props = {
   outfit: Outfit;
   turned: boolean;
-  /** Left out where there is nothing to turn (Try it on). */
+  /** Left out where there is nothing to turn. Going back lives in the header ("All sets"). */
   onTurn?: () => void;
-  onBack: () => void;
-  backLabel: string;
+  /** Whether the set is shown on the model; the switch only appears when the set has a model photo. */
+  onModel?: boolean;
+  onToggleModel?: () => void;
   /** Line under the buttons; defaults to the pocket-match hint. */
   hint?: string;
   /** Where the panel sits; each view lays it out differently. */
@@ -25,7 +26,7 @@ type Props = {
 const buttonClass =
   "min-h-11 flex-1 cursor-pointer rounded-full border px-4 text-sm font-semibold whitespace-nowrap transition-colors";
 
-export function DetailsPanel({ outfit, turned, onTurn, onBack, backLabel, hint = brand.matchHint, className }: Props) {
+export function DetailsPanel({ outfit, turned, onTurn, onModel = false, onToggleModel, hint = brand.matchHint, className }: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
   // Unique, because Next keeps the previous page hidden in the DOM after a link.
   const headingId = useId();
@@ -86,21 +87,36 @@ export function DetailsPanel({ outfit, turned, onTurn, onBack, backLabel, hint =
         <span className="text-sm font-normal text-ink-soft">{brand.priceNote}</span>
       </p>
 
-      <div className="mt-4 flex gap-2">
-        {onTurn && (
+      {/* The switch comes first so it stays put when Turn around steps aside. */}
+      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+        {onToggleModel && outfit.model && (
+          <button
+            type="button"
+            role="switch"
+            aria-checked={onModel}
+            onClick={onToggleModel}
+            className="group flex min-h-11 cursor-pointer items-center gap-2.5 text-sm font-semibold"
+          >
+            <span
+              aria-hidden
+              className="relative h-6 w-10 shrink-0 rounded-full bg-ink/20 transition-colors group-aria-checked:bg-ink"
+            >
+              <span className="absolute top-0.5 left-0.5 size-5 rounded-full bg-wall shadow transition-transform group-aria-checked:translate-x-4" />
+            </span>
+            {brand.onModelLabel}
+          </button>
+        )}
+        {onTurn && !onModel && (
           <button
             type="button"
             onClick={onTurn}
-            className={`${buttonClass} border-ink bg-ink text-wall hover:bg-ink/85`}
+            className={`${buttonClass} flex-none border-ink/30 hover:border-ink`}
           >
             {turned ? "Show the front" : "Turn around"}
           </button>
         )}
-        <button type="button" onClick={onBack} className={`${buttonClass} border-ink/30 hover:border-ink`}>
-          {backLabel}
-        </button>
       </div>
-      <p className="mt-3 text-sm text-ink-soft">{hint}</p>
+      <p className="mt-3 text-sm text-ink-soft">{onModel ? brand.onModelHint : hint}</p>
 
       <div className="mt-5 grid gap-4">
         <SizePicker

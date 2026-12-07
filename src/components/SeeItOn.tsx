@@ -14,16 +14,19 @@ type Props = {
   onFeature: (index: number) => void;
   /** Takes the buyer up to the set's details, where the sizes are chosen. */
   onOrder: (index: number) => void;
+  /** A set is open above, with its own switch to the model: this section steps aside. */
+  single: boolean;
 };
 
 /** The box is 9:16 and the photos 3:4, so a photo is drawn a third wider than the box. */
 const MODEL_SIZES = "(max-width: 768px) 80vw, 640px";
 
 /** Below the rail: one man, wearing the set at the front of it. */
-export function SeeItOn({ outfits, featured, onFeature, onOrder }: Props) {
+export function SeeItOn({ outfits, featured, onFeature, onOrder, single }: Props) {
   const outfit = outfits[featured];
   const { items, toggle } = useShortlist();
   const saved = items.some((item) => item.slug === outfit.slug);
+  if (single) return null;
 
   return (
     <section

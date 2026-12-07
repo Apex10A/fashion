@@ -3,6 +3,7 @@ import { brand } from "@/brand";
 import type { Store } from "@/data/outfits";
 import { Catalogue } from "./Catalogue";
 import { HookBar } from "./HookBar";
+import { BackToSets, OpenSetProvider } from "./OpenSet";
 import { StoreProvider } from "./StoreContext";
 import { StoreInfo } from "./StoreInfo";
 import { ViewToggle } from "./ViewToggle";
@@ -18,38 +19,42 @@ export function StorePage({
   const { outfits, whatsapp } = store;
   return (
     <StoreProvider whatsapp={whatsapp}>
-      <div className="flex min-h-svh flex-col overflow-x-clip bg-wall">
-        {/* A fixed height, so the rail's room can slide up underneath it (see Catalogue). */}
-        <header className="relative z-10 flex h-(--header-h) flex-wrap content-center items-center justify-between gap-x-4 gap-y-3 px-5 pt-2 md:flex-nowrap md:px-10 md:pt-2">
-          <div className="md:flex md:items-baseline md:gap-6">
-            <p className="font-display text-2xl leading-none md:text-3xl">
-              <Link href="/">{brand.name}</Link>
-            </p>
-            {/* Left out on phones: no room beside the hook and view switch. */}
-            <p className="mt-1 hidden text-xs text-ink-soft sm:block md:mt-0 md:text-sm">
-              {brand.season}
-            </p>
-          </div>
-          {/* On phones the view switch takes its own row, so it has room for words. */}
-          <div className="contents md:flex md:items-center md:gap-2">
-            <HookBar outfits={outfits} />
-            <ViewToggle />
-          </div>
-        </header>
-        <main className="flex flex-1 flex-col">
-          <h1 className="sr-only">
-            {brand.name}: {brand.tagline}
-          </h1>
-          {/* Keyed so following a link to another outfit opens that one. */}
-          <Catalogue
-            key={openSlug ?? ""}
-            outfits={outfits}
-            openSlug={openSlug}
-          />
-          <StoreInfo />
-        </main>
-        <Footer whatsapp={whatsapp} />
-      </div>
+      <OpenSetProvider initiallyOpen={Boolean(openSlug)}>
+        <div className="flex min-h-svh flex-col overflow-x-clip bg-wall">
+          {/* A fixed height, so the rail's room can slide up underneath it (see Catalogue). */}
+          <header className="relative z-10 flex h-(--header-h) flex-wrap content-center items-center justify-between gap-x-4 gap-y-3 px-5 pt-2 md:flex-nowrap md:px-10 md:pt-2">
+            {/* Only while a set is open, in place of the view switch: phones put it on row two, wider screens first. */}
+            <BackToSets />
+            <div className="md:flex md:items-baseline md:gap-6">
+              <p className="font-display text-2xl leading-none md:text-3xl">
+                <Link href="/">{brand.name}</Link>
+              </p>
+              {/* Left out on phones: no room beside the hook and view switch. */}
+              <p className="mt-1 hidden text-xs text-ink-soft sm:block md:mt-0 md:text-sm">
+                {brand.season}
+              </p>
+            </div>
+            {/* On phones the view switch takes its own row, so it has room for words. Hidden while a set is open: both views open it the same way. */}
+            <div className="contents md:ml-auto md:flex md:items-center md:gap-2">
+              <HookBar outfits={outfits} />
+              <ViewToggle />
+            </div>
+          </header>
+          <main className="flex flex-1 flex-col">
+            <h1 className="sr-only">
+              {brand.name}: {brand.tagline}
+            </h1>
+            {/* Keyed so following a link to another outfit opens that one. */}
+            <Catalogue
+              key={openSlug ?? ""}
+              outfits={outfits}
+              openSlug={openSlug}
+            />
+            <StoreInfo />
+          </main>
+          <Footer whatsapp={whatsapp} />
+        </div>
+      </OpenSetProvider>
     </StoreProvider>
   );
 }

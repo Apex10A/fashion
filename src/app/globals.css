@@ -109,3 +109,8 @@ html[data-view="grid"] [aria-label="Outfits on the rail"] {
 .checker {
   background: repeating-conic-gradient(#0000 0 25%, #0000000f 0 50%) 0 0 / 16px 16px;
 }
+
+/* An open set shown on the model: the rail's room grows to nearly a screen so he is big enough to judge. */
+.rail[data-model="true"] {
+  height: min(calc(100svh - var(--header-h) - 1.5rem), 160vw);
+}

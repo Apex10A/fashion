@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useView, type View } from "@/view";
+import { useOpenSet } from "./OpenSet";
 
 const options: { view: View; label: string; icon: ReactNode }[] = [
   {
@@ -14,9 +15,11 @@ const options: { view: View; label: string; icon: ReactNode }[] = [
   { view: "grid", label: "Grid", icon: <path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" /> },
 ];
 
-/** Rail or grid. Always visible; the choice is remembered on this device. */
+/** Rail or grid, while browsing; the choice is remembered on this device. */
 export function ViewToggle() {
   const [current, setView] = useView();
+  const { isOpen } = useOpenSet();
+  if (isOpen) return null;
   return (
     <div role="group" aria-label="View" className="order-last flex w-full rounded-full border border-ink/25 p-0.5 md:order-none md:w-auto">
       {options.map(({ view, label, icon }) => (
