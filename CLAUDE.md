@@ -28,7 +28,7 @@ Raw images live in `/assets/raw` (JPEG), up to 3 garment photos per outfit plus 
 4. If the rembg model cannot be downloaded, say so and suggest an alternative instead of faking it.
 5. Never edit files in `/assets/raw`. They are originals.
 
-The images are AI-generated demo assets. Show a small "Demo images (AI-generated)" note in the footer.
+The images are AI-generated demo assets. Show a small "Images are gotten from Gemini" note in the footer (`brand.imageNote`).
 
 ## Gestures: each one must DO something
 | Gesture (desktop / mobile) | Action | Result |
@@ -56,7 +56,7 @@ If a gesture does not do something useful, cut it.
 ## Brand (placeholder, make it config-driven)
 Everything brand-specific lives in `src/brand.ts` (name, tagline, WhatsApp number, currency, palette, fonts, hero copy) so the same build can be re-skinned for each seller. That is how this becomes a product.
 Demo label (fictional): "Sade Atelier". Season line: "Harmattan 26 · Six sets, cut to match" (hidden on phones under 640px, where the header has no room). Hint line: "Push the rail · Pull one out · Find its match".
-Look: warm off-white wall, soft floor shadow under the rack, one dark rod, a condensed bold display face for headlines, an italic serif for outfit names, a small mono or sans for UI hints. The active outfit's place name (Marina, Ikoyi...) is painted large on the wall behind the rail. Calm and editorial, not loud. The Ankara trousers are the colour; everything else stays quiet so the patterns pop. Do not use Adinkra or Kente (Ghanaian).
+Look: warm off-white wall, soft floor shadow under the rack, one dark rod, a condensed bold display face for headlines, an italic serif for outfit names, a small mono or sans for UI hints. The front set's one-word name (Sunset, Cobalt...) is painted large on the wall behind the rail. Calm and editorial, not loud. The Ankara trousers are the colour; everything else stays quiet so the patterns pop. Do not use Adinkra or Kente (Ghanaian).
 Header: on phones the brand and the hook share the first row and the view switch (Rail · Grid, with words) has the second; on wider screens all sit on one row. The header has a fixed height (`--header-h`) so the rail's room slides up under it: header plus rail are exactly one screen.
 
 ### The page, top to bottom
@@ -75,7 +75,7 @@ A first-time visitor must see at once that each price buys shirt and trousers to
 ## Data model (Supabase)
 - `stores`: id, slug, name, whatsapp, currency, theme jsonb
 - `outfits`: id, store_id, slug, name, place, price, shirt_colour, trouser_pattern, fabric, fit, made_in, shirt_sizes text[], waist_sizes text[], patch jsonb, sort, published
-  - `place`: the name painted on the wall. `patch`: pocket position on the front photo as fractions {x, y, width, height}, used to draw the match line.
+  - `place`: the one word painted on the wall (e.g. Sunset). `patch`: pocket position on the front photo as fractions {x, y, width, height}, used to draw the match line.
 - Schema and policies: `supabase/schema.sql`. Seed: `npm run seed:sql` writes `supabase/seed.sql` from `src/data/seed.ts`; run both in the Supabase SQL editor.
 - Demo image URLs point at `public/products`; uploads go to the public Storage bucket `products` as `{slug}/{kind}-{stamp}.webp`. Link previews need JPEG (the preview renderer cannot read WebP): `scripts/og-images.py` makes them in `public/og` for the demo photos, and `/admin` uploads one beside each photo as `.og.jpg`.
 - `outfit_images`: id, outfit_id, kind ('shirt_front' | 'shirt_back' | 'trousers' | 'model'), url, width, height
@@ -90,14 +90,15 @@ RLS: public read of published rows. Writes via a simple admin route behind Supab
 - v1 does not edit an existing set: delete and add again. Cutting out backgrounds stays in `scripts/cutout.py`.
 
 ### Seed data (6 demo outfits, placeholder names and prices)
+Named after the fabric, not places (place names read like neighbourhoods, not clothes). The wall word is the first word of each name; `place` in the data holds it. `supabase/rename-sets.sql` moved the old place-named rows to these names.
 | # | Name | Trouser pattern | Shirt | Price (NGN) |
 |---|---|---|---|---|
-| 01 | The Marina Set | orange and navy geometric | white | 78,000 |
-| 02 | The Ikoyi Set | blue and yellow bold | black | 85,000 |
-| 03 | The Surulere Set | green and gold | cream | 72,000 |
-| 04 | The Yaba Set | red and black | white | 68,000 |
-| 05 | The Ajah Set | indigo and white | light blue | 74,000 |
-| 06 | The Lekki Set | burgundy and mustard | charcoal grey | 92,000 |
+| 01 | Sunset Geo Set | orange and navy geometric | white | 78,000 |
+| 02 | Cobalt Crown Set | blue and yellow bold | black | 85,000 |
+| 03 | Palm Gold Set | green and gold | cream | 72,000 |
+| 04 | Crimson Line Set | red and black | white | 68,000 |
+| 05 | Indigo Wave Set | indigo and white | light blue | 74,000 |
+| 06 | Wine & Ochre Set | burgundy and mustard | charcoal grey | 92,000 |
 Fabric: cotton shirt, Ankara wax-print cotton trousers. Fit: relaxed straight. Made in: Nigeria (demo).
 
 ## Components

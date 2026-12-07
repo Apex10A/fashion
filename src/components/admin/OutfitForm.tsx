@@ -159,7 +159,8 @@ export function OutfitForm({ session, onSaved }: { session: Session; onSaved: ()
           store_id: store.id,
           slug,
           name: fields.name.trim(),
-          place: fields.place.trim() || fields.name.replace(/^the\s+|\s+set$/gi, "").trim(),
+          // One word fits the wall best: the first word of the name, if none is given.
+          place: fields.place.trim() || fields.name.replace(/^the\s+/i, "").trim().split(/\s+/)[0],
           price,
           shirt_colour: fields.shirtColour.trim(),
           trouser_pattern: fields.trouserPattern.trim(),
@@ -205,7 +206,7 @@ export function OutfitForm({ session, onSaved }: { session: Session; onSaved: ()
       <h2 className="text-xl font-semibold">Add a set</h2>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Name" hint="For example, The Marina Set">
+        <Field label="Name" hint="For example, Sunset Geo Set">
           <input required value={fields.name} onChange={(e) => set("name", e.target.value)} className={input} />
         </Field>
         <Field label="Price (₦)">
@@ -217,7 +218,7 @@ export function OutfitForm({ session, onSaved }: { session: Session; onSaved: ()
             className={input}
           />
         </Field>
-        <Field label="Place on the wall" hint="Leave empty to use the name">
+        <Field label="Word on the wall" hint="One short word, such as Sunset. Leave empty to use the first word of the name">
           <input value={fields.place} onChange={(e) => set("place", e.target.value)} className={input} />
         </Field>
         <Field label="Shirt colour">
